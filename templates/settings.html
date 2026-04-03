@@ -1,0 +1,168 @@
+﻿{% extends 'base.html' %}
+{% block title %}{{ tx('Cài đặt', 'Settings') }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/settings.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="settings-page">
+<section class="settings-hero">
+  <div>
+    <span class="kicker"><i class="bi bi-sliders2 me-1"></i> {{ tx('Cài đặt', 'Settings') }}</span>
+    <h1>{{ tx('Cài đặt tài khoản', 'Account settings') }}</h1>
+    <p>{{ tx('Tùy chỉnh giao diện, ngôn ngữ và thông báo theo nhu cầu sử dụng.', 'Customize theme, language, and notifications for your needs.') }}</p>
+  </div>
+</section>
+
+<form method="POST" class="settings-layout settings-form" id="settingsForm">
+  <aside class="settings-side">
+    <a href="#profile">{{ tx('Thông tin', 'Profile') }}</a>
+    <a href="#appearance">{{ tx('Giao diện', 'Appearance') }}</a>
+    <a href="#notifications">{{ tx('Thông báo', 'Notifications') }}</a>
+    <a href="#privacy">{{ tx('Quyền riêng tư', 'Privacy') }}</a>
+  </aside>
+
+  <div class="settings-main">
+    <section class="settings-card" id="profile">
+      <h2>{{ tx('Thông tin cá nhân', 'Profile information') }}</h2>
+      <div class="field">
+        <label>{{ tx('Tên đăng nhập', 'Username') }}</label>
+        <input type="text" value="{{ session.get('username', '') }}" disabled />
+        <small>{{ tx('Không thể thay đổi tên đăng nhập.', 'Username cannot be changed.') }}</small>
+      </div>
+    </section>
+
+    <section class="settings-card" id="appearance">
+      <h2>{{ tx('Giao diện', 'Appearance') }}</h2>
+      <div class="field">
+        <label>{{ tx('Chủ đề', 'Theme') }}</label>
+        <div class="theme-grid">
+          <label class="theme-option">
+            <input type="radio" name="theme" value="light" {{ 'checked' if settings.theme == 'light' else '' }} />
+            <span>☀️ {{ tx('Sáng', 'Light') }}</span>
+          </label>
+          <label class="theme-option">
+            <input type="radio" name="theme" value="dark" {{ 'checked' if settings.theme == 'dark' else '' }} />
+            <span>🌙 {{ tx('Tối', 'Dark') }}</span>
+          </label>
+          <label class="theme-option">
+            <input type="radio" name="theme" value="auto" {{ 'checked' if settings.theme == 'auto' else '' }} />
+            <span>🖥️ {{ tx('Tự động', 'Auto') }}</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="language">{{ tx('Ngôn ngữ', 'Language') }}</label>
+        <select name="language" id="language">
+          <option value="vi" {{ 'selected' if settings.language == 'vi' else '' }}>Tiếng Việt</option>
+          <option value="en" {{ 'selected' if settings.language == 'en' else '' }}>English</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="settings-card" id="notifications">
+      <h2>{{ tx('Thông báo', 'Notifications') }}</h2>
+      <label class="switch-row">
+        <div>
+          <strong>{{ tx('Thông báo trong ứng dụng', 'In-app notifications') }}</strong>
+          <small>{{ tx('Hiển thị thông báo hoạt động mới', 'Show activity updates in the app') }}</small>
+        </div>
+        <input type="checkbox" name="notifications" {{ 'checked' if settings.notifications else '' }} />
+      </label>
+
+      <label class="switch-row">
+        <div>
+          <strong>{{ tx('Thông báo qua Email', 'Email notifications') }}</strong>
+          <small>{{ tx('Nhận email cập nhật quan trọng', 'Receive important update emails') }}</small>
+        </div>
+        <input type="checkbox" name="email_notifications" {{ 'checked' if settings.email_notifications else '' }} />
+      </label>
+    </section>
+
+    <section class="settings-card" id="privacy">
+      <h2>{{ tx('Quyền riêng tư', 'Privacy') }}</h2>
+      <div class="warn-box">
+        {{ tx('Dữ liệu ảnh và kết quả dự đoán được lưu trong lịch sử. Bạn có thể xóa toàn bộ bất cứ lúc nào.', 'Image data and prediction results are stored in history. You can clear all data at any time.') }}
+      </div>
+
+      <div class="privacy-actions">
+        <a href="{{ url_for('history.history') }}" class="btn btn-outline-soft">{{ tx('Xem lịch sử', 'View history') }}</a>
+        <button
+          type="submit"
+          class="btn btn-danger-soft"
+          formaction="{{ url_for('settings.clear_history') }}"
+          formmethod="POST"
+          id="clearHistoryBtn"
+        >
+          {{ tx('Xóa toàn bộ lịch sử', 'Delete all history') }}
+        </button>
+      </div>
+    </section>
+
+    <div class="settings-actions">
+      <button type="submit" class="btn btn-save" id="saveSettingsBtn">{{ tx('Lưu thay đổi', 'Save changes') }}</button>
+      <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-outline-soft">{{ tx('Hủy', 'Cancel') }}</a>
+    </div>
+  </div>
+</form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    let pendingTheme = (document.querySelector('input[name="theme"]:checked') || {}).value || 'light';
+    const form = document.getElementById('settingsForm');
+    const saveBtn = document.getElementById('saveSettingsBtn');
+    const clearBtn = document.getElementById('clearHistoryBtn');
+
+    function resolveTheme(theme) {
+      if (theme !== 'auto') return theme;
+      try {
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      } catch (e) {
+        return 'light';
+      }
+    }
+
+    function applyThemePreview(theme) {
+      document.documentElement.setAttribute('data-theme', resolveTheme(theme));
+    }
+
+    applyThemePreview(pendingTheme);
+
+    document.querySelectorAll('input[name="theme"]').forEach((el) => {
+      el.addEventListener('change', function () {
+        pendingTheme = this.value;
+        applyThemePreview(pendingTheme);
+      });
+    });
+
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        if (e.submitter && e.submitter.id === 'clearHistoryBtn') {
+          const ok = confirm("{{ tx('Bạn có chắc muốn xóa toàn bộ lịch sử nhận diện? Hành động này không thể hoàn tác.', 'Are you sure you want to delete all prediction history? This action cannot be undone.') }}");
+          if (!ok) {
+            e.preventDefault();
+            return;
+          }
+          clearBtn.disabled = true;
+          clearBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>{{ tx('Đang xóa...', 'Deleting...') }}`;
+          return;
+        }
+
+        try {
+          localStorage.setItem('theme', pendingTheme);
+        } catch (e) {}
+
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>{{ tx('Đang lưu...', 'Saving...') }}`;
+        }
+      });
+    }
+  })();
+</script>
+{% endblock %}

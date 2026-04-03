@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="{{ ui_language or 'vi' }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ tx('Đăng ký', 'Register') }} | DogBreed.AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/pages/auth.css') }}"
+    />
+  </head>
+  <body class="auth-page">
+    <main class="auth-shell auth-shell-register">
+      <section class="auth-visual">
+        <div class="visual-brand">
+          <span class="logo-pill"
+            ><i class="bi bi-paw-fill"></i> DogBreed.AI</span
+          >
+          <h1>
+            {{ tx('Tham gia cộng đồng yêu chó cùng AI', 'Join the dog-loving
+            community with AI') }}
+          </h1>
+          <p>
+            {{ tx('Tạo tài khoản để lưu lịch sử nhận diện, theo dõi thống kê và
+            dùng các gói dịch vụ phù hợp.', 'Create an account to save history,
+            track analytics, and use suitable plans.') }}
+          </p>
+        </div>
+
+        <div class="dog-illustration" aria-hidden="true">
+          <div class="dog-card">
+            <div class="dog-head">🦮</div>
+            <div class="dog-meta">
+              <strong>Welcome New Member</strong>
+              <span
+                >{{ tx('Bắt đầu với gói Free ngay hôm nay', 'Start with Free
+                plan today') }}</span
+              >
+            </div>
+          </div>
+          <div class="feature-badges">
+            <span
+              ><i class="bi bi-stars"></i> {{ tx('10 lượt miễn phí', '10 free
+              predictions') }}</span
+            >
+            <span
+              ><i class="bi bi-graph-up-arrow"></i> {{ tx('Có thống kê cá nhân',
+              'Personal analytics included') }}</span
+            >
+            <span
+              ><i class="bi bi-shield-lock-fill"></i> {{ tx('Bảo mật tài khoản',
+              'Account security') }}</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="auth-form-wrap">
+        <div class="auth-card">
+          <header class="auth-head">
+            <h2>{{ tx('Tạo tài khoản mới', 'Create a new account') }}</h2>
+            <p>
+              {{ tx('Điền thông tin bên dưới để bắt đầu nhận diện giống chó.',
+              'Fill in your details to start breed recognition.') }}
+            </p>
+          </header>
+
+          {% with messages = get_flashed_messages(with_categories=true) %} {% if
+          messages %} {% for category, message in messages %}
+          <div class="flash-message {{ category }}">
+            <i class="bi bi-info-circle-fill"></i>
+            <span>{{ message }}</span>
+          </div>
+          {% endfor %} {% endif %} {% endwith %}
+
+          <form method="post" id="registerForm" class="auth-form" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="fullname">{{ tx('Họ và tên', 'Full name') }}</label>
+                <input
+                  type="text"
+                  id="fullname"
+                  name="fullname"
+                  placeholder="{{ tx('Nguyễn Văn A', 'John Doe') }}"
+                  autocomplete="name"
+                  required
+                />
+                <small class="error" id="fullnameError"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="email">{{ tx('Email', 'Email') }}</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  placeholder="name@email.com"
+                  autocomplete="email"
+                  required
+                />
+                <small class="error" id="emailError"></small>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="username"
+                >{{ tx('Tên đăng nhập', 'Username') }}</label
+              >
+              <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="{{ tx('3-20 ký tự, dùng chữ/số/_', '3-20 chars, letters/numbers/_') }}"
+                autocomplete="username"
+                required
+              />
+              <small class="error" id="usernameError"></small>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="password">{{ tx('Mật khẩu', 'Password') }}</label>
+                <div class="password-wrap">
+                  <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="{{ tx('Ít nhất 6 ký tự', 'At least 6 characters') }}"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <button type="button" class="toggle-pass" id="togglePassword">
+                    <i class="bi bi-eye-fill" id="eyeIcon"></i>
+                  </button>
+                </div>
+                <small class="error" id="passwordError"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="confirmPassword"
+                  >{{ tx('Xác nhận mật khẩu', 'Confirm password') }}</label
+                >
+                <div class="password-wrap">
+                  <input
+                    type="password"
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    placeholder="{{ tx('Nhập lại mật khẩu', 'Re-enter password') }}"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="toggle-pass"
+                    id="toggleConfirmPassword"
+                  >
+                    <i class="bi bi-eye-fill" id="eyeIconConfirm"></i>
+                  </button>
+                </div>
+                <small class="error" id="confirmPasswordError"></small>
+              </div>
+            </div>
+
+            <label class="terms-check">
+              <input type="checkbox" id="terms" required />
+              <span
+                >{{ tx('Tôi đồng ý với điều khoản dịch vụ và chính sách bảo
+                mật.', 'I agree to the terms of service and privacy policy.')
+                }}</span
+              >
+            </label>
+
+            <button type="submit" class="btn-primary-auth">
+              {{ tx('Tạo tài khoản', 'Create account') }}
+            </button>
+
+            <div class="auth-divider">
+              <span>{{ tx('hoặc tiếp tục với', 'or continue with') }}</span>
+            </div>
+
+            <a href="{{ url_for('login_google') }}" class="btn-google-auth">
+              <i class="bi bi-google"></i>
+              <span
+                >{{ tx('Đăng ký bằng Google', 'Sign up with Google') }}</span
+              >
+            </a>
+          </form>
+
+          <p class="auth-foot">
+            {{ tx('Đã có tài khoản?', 'Already have an account?') }}
+            <a href="{{ url_for('login.login') }}"
+              >{{ tx('Đăng nhập ngay', 'Login now') }}</a
+            >
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        const form = document.getElementById("registerForm");
+        const passwordInput = document.getElementById("password");
+        const confirmInput = document.getElementById("confirmPassword");
+
+        function wireToggle(btnId, inputId, iconId) {
+          const btn = document.getElementById(btnId);
+          const input = document.getElementById(inputId);
+          const icon = document.getElementById(iconId);
+          if (!btn || !input || !icon) return;
+          btn.addEventListener("click", function () {
+            const nextType =
+              input.getAttribute("type") === "password" ? "text" : "password";
+            input.setAttribute("type", nextType);
+            icon.className =
+              nextType === "password"
+                ? "bi bi-eye-fill"
+                : "bi bi-eye-slash-fill";
+          });
+        }
+
+        wireToggle("togglePassword", "password", "eyeIcon");
+        wireToggle(
+          "toggleConfirmPassword",
+          "confirmPassword",
+          "eyeIconConfirm",
+        );
+
+        if (!form) return;
+        form.addEventListener("submit", function (e) {
+          const fields = {
+            fullname: document.getElementById("fullname"),
+            email: document.getElementById("email"),
+            username: document.getElementById("username"),
+            password: passwordInput,
+            confirmPassword: confirmInput,
+          };
+
+          const errors = {
+            fullname: document.getElementById("fullnameError"),
+            email: document.getElementById("emailError"),
+            username: document.getElementById("usernameError"),
+            password: document.getElementById("passwordError"),
+            confirmPassword: document.getElementById("confirmPasswordError"),
+          };
+
+          Object.values(errors).forEach((node) => {
+            if (node) node.textContent = "";
+          });
+
+          let ok = true;
+          if ((fields.fullname.value || "").trim().length < 2) {
+            errors.fullname.textContent =
+              "{{ tx('Họ tên cần ít nhất 2 ký tự.', 'Full name must be at least 2 characters.') }}";
+            ok = false;
+          }
+
+          if (
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+              (fields.email.value || "").trim(),
+            )
+          ) {
+            errors.email.textContent =
+              "{{ tx('Email không hợp lệ.', 'Invalid email format.') }}";
+            ok = false;
+          }
+
+          if (
+            !/^[a-zA-Z0-9_]{3,20}$/.test((fields.username.value || "").trim())
+          ) {
+            errors.username.textContent =
+              "{{ tx('Username phải 3-20 ký tự (chữ, số, _).', 'Username must be 3-20 chars (letters, numbers, _).') }}";
+            ok = false;
+          }
+
+          if ((fields.password.value || "").length < 6) {
+            errors.password.textContent =
+              "{{ tx('Mật khẩu cần ít nhất 6 ký tự.', 'Password must be at least 6 characters.') }}";
+            ok = false;
+          }
+
+          if (fields.confirmPassword.value !== fields.password.value) {
+            errors.confirmPassword.textContent =
+              "{{ tx('Mật khẩu xác nhận chưa khớp.', 'Password confirmation does not match.') }}";
+            ok = false;
+          }
+
+          if (!ok) e.preventDefault();
+        });
+      })();
+    </script>
+  </body>
+</html>

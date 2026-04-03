@@ -1,0 +1,294 @@
+{% extends "base.html" %} {% block title %}{{ tx('Quản trị Duyệt thanh toán',
+'Admin Payment approvals') }}{% endblock %} {% block extra_css %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/pages/users.css') }}"
+/>
+{% endblock %} {% block content %}
+<section class="admin-shell">
+  <aside class="admin-sidebar">
+    <h3>{{ tx('Quản trị', 'Admin') }}</h3>
+    <a href="{{ url_for('users.list_users') }}"
+      ><i class="bi bi-people-fill"></i> {{ tx('Người dùng', 'Users') }}</a
+    >
+    <a class="active" href="{{ url_for('users.confirmations_list') }}"
+      ><i class="bi bi-receipt-cutoff"></i> {{ tx('Duyệt thanh toán', 'Payment
+      approvals') }}</a
+    >
+    <a href="{{ url_for('dashboard.dashboard') }}"
+      ><i class="bi bi-speedometer2"></i> {{ tx('Bảng điều khiển', 'Dashboard')
+      }}</a
+    >
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-head">
+      <div>
+        <h1>{{ tx('Duyệt đơn chuyển khoản', 'Transfer approval queue') }}</h1>
+        <p>
+          {{ tx('Hiển thị các đơn người dùng đã bấm “Tôi đã chuyển tiền”.',
+          'Shows orders where users clicked “I have transferred”.') }}
+        </p>
+        {% if not allow_manual_confirm and not auto_confirm_on_user %}
+        <p class="mb-0 text-muted">
+          {{ tx('Chế độ hiện tại ưu tiên webhook tự xác nhận. Nút duyệt dùng như
+          phương án dự phòng khi webhook bị trễ/lỗi.', 'Current mode prioritizes
+          webhook auto-confirmation. The approve button is a fallback when
+          webhook is delayed or fails.') }}
+        </p>
+        {% elif auto_confirm_on_user %}
+        <p class="mb-0 text-muted">
+          {{ tx('Chế độ demo đang bật tự xác nhận khi người dùng bấm xác nhận.
+          Danh sách này chỉ còn tác dụng rà soát ngoại lệ.', 'Demo mode
+          auto-confirms when users click confirm. This list is mostly for
+          exception review.') }}
+        </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="admin-kpis">
+      <article>
+        <strong
+          >{{ "{:,}".format(total_paid_amount or 0).replace(",", ".")
+          }}đ</strong
+        ><span>{{ tx('Doanh thu đã xác nhận', 'Confirmed revenue') }}</span>
+      </article>
+      <article>
+        <strong>{{ total_paid_count or 0 }}</strong
+        ><span>{{ tx('Số đơn đã thanh toán', 'Paid orders') }}</span>
+      </article>
+      <article>
+        <strong
+          >{% if latest_paid_at %}{{ latest_paid_at.strftime('%d/%m/%Y %H:%M')
+          }}{% else %}-{% endif %}</strong
+        ><span>{{ tx('Thanh toán gần nhất', 'Latest payment') }}</span>
+      </article>
+      <article>
+        <strong>{{ orders|length }}</strong
+        ><span>{{ tx('Đơn chờ duyệt', 'Pending approvals') }}</span>
+      </article>
+    </div>
+
+    <div class="admin-table-wrap compact">
+      <h3>{{ tx('Đơn đã thanh toán gần đây', 'Recently paid orders') }}</h3>
+      <table class="admin-table confirmations-table">
+        <thead>
+          <tr>
+            <th>{{ tx('Mã đơn', 'Order ID') }}</th>
+            <th>{{ tx('Người dùng', 'User') }}</th>
+            <th>{{ tx('Gói', 'Plan') }}</th>
+            <th>{{ tx('Phương thức', 'Method') }}</th>
+            <th>{{ tx('Số tiền', 'Amount') }}</th>
+            <th>{{ tx('Xác nhận lúc', 'Confirmed at') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in recent_paid %}
+          <tr>
+            <td><strong>{{ o.order_id }}</strong></td>
+            <td>{{ o.username or '-' }}</td>
+            <td>
+              <span class="badge plan {{ (o.plan or 'free')|lower }}"
+                >{{ (o.plan or 'free')|upper }}</span
+              >
+            </td>
+            <td>{{ (o.payment_method or '').upper() }}</td>
+            <td>{{ o.amount_calc }} VNĐ</td>
+            <td>
+              {% if o.confirmed_at and o.confirmed_at.strftime is defined %} {%
+              set confirmed_text = o.confirmed_at.strftime('%d/%m/%Y %H:%M') %}
+              {% elif o.confirmed_at %} {% set confirmed_text =
+              (o.confirmed_at|string)[:16] %} {% else %} {% set confirmed_text =
+              '-' %} {% endif %}
+              <span
+                class="clip-toggle clip-datetime"
+                title="{{ confirmed_text }}"
+                >{{ confirmed_text }}</span
+              >
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" class="table-empty">
+              {{ tx('Chưa có đơn đã thanh toán.', 'No paid orders yet.') }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="admin-table-wrap">
+      <h3>
+        {{ tx('Đơn chờ quản trị xác nhận', 'Orders pending admin confirmation')
+        }}
+      </h3>
+      <table class="admin-table confirmations-table">
+        <thead>
+          <tr>
+            <th>{{ tx('Mã đơn', 'Order ID') }}</th>
+            <th>{{ tx('Người dùng', 'User') }}</th>
+            <th>{{ tx('Gói', 'Plan') }}</th>
+            <th>{{ tx('Phương thức', 'Method') }}</th>
+            <th>{{ tx('Số tiền', 'Amount') }}</th>
+            <th>{{ tx('Trạng thái', 'Status') }}</th>
+            <th>{{ tx('Tạo lúc', 'Created at') }}</th>
+            <th>{{ tx('Thao tác', 'Action') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in orders %}
+          <tr>
+            <td><strong>{{ o.order_id }}</strong></td>
+            <td>
+              <div class="user-cell">
+                <div class="avatar">{{ (o.username or 'U')[:1]|upper }}</div>
+                <div>
+                  <strong>{{ o.username or '-' }}</strong>
+                  <div
+                    class="muted clip-toggle clip-email"
+                    title="{{ o.email or '-' }}"
+                  >
+                    {{ o.email or '-' }}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="badge plan {{ (o.plan or 'free')|lower }}"
+                >{{ (o.plan or 'free')|upper }}</span
+              >
+            </td>
+            <td>{{ (o.payment_method or '').upper() }}</td>
+            <td>{{ o.amount_calc }} VNĐ</td>
+            <td>
+              {% set raw_status = (o.status or 'pending')|lower %} {% set
+              status_text = tx('Đã báo chuyển', 'Transfer reported') if
+              raw_status == 'user_confirmed' else ((o.status or
+              'pending')|upper) %}
+              <span
+                class="badge status {{ 'active' if (o.status or '') == 'paid' else 'locked' }} clip-toggle clip-status"
+                title="{{ status_text }}"
+                >{{ status_text }}</span
+              >
+            </td>
+            <td>
+              {% if o.created_at and o.created_at.strftime is defined %} {% set
+              created_text = o.created_at.strftime('%d/%m/%Y %H:%M') %} {% elif
+              o.created_at %} {% set created_text = (o.created_at|string)[:16]
+              %} {% else %} {% set created_text = '-' %} {% endif %}
+              <span class="clip-toggle clip-datetime" title="{{ created_text }}"
+                >{{ created_text }}</span
+              >
+            </td>
+            <td>
+              <form
+                method="post"
+                action="{{ url_for('users.confirm_payment') }}"
+                class="confirm-payment-form"
+                data-order-id="{{ o.order_id }}"
+                data-user="{{ o.username or '-' }}"
+                data-plan="{{ (o.plan or 'free')|upper }}"
+              >
+                <input type="hidden" name="order_id" value="{{ o.order_id }}" />
+                {% if o.status == 'user_confirmed' %}
+                <button type="submit" class="btn btn-mini">
+                  {% if not allow_manual_confirm and not auto_confirm_on_user %}
+                  {{ tx('Duyệt thủ công', 'Manual approve') }} {% else %} {{
+                  tx('Xác nhận', 'Confirm') }} {% endif %}
+                </button>
+                {% else %}
+                <span class="badge status active"
+                  >{{ tx('Đã xác nhận', 'Confirmed') }}</span
+                >
+                {% endif %}
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="table-empty">
+              {{ tx('Không có đơn chờ xác nhận.', 'No orders pending
+              confirmation.') }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="modal-overlay" id="confirmModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <h3>{{ tx('Xác nhận duyệt đơn', 'Confirm approval') }}</h3>
+    <p id="modalText">
+      {{ tx('Bạn có chắc muốn xác nhận đơn này?', 'Are you sure you want to
+      confirm this order?') }}
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn-admin-outline" type="button" id="modalCancel">
+        {{ tx('Huỷ', 'Cancel') }}
+      </button>
+      <button class="btn btn-admin-primary" type="button" id="modalOk">
+        {{ tx('Xác nhận', 'Confirm') }}
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  (function () {
+    const modal = document.getElementById("confirmModal");
+    const modalText = document.getElementById("modalText");
+    const cancelBtn = document.getElementById("modalCancel");
+    const okBtn = document.getElementById("modalOk");
+    let resolver = null;
+
+    function openModal(text) {
+      modalText.textContent = text;
+      modal.classList.add("show");
+      modal.setAttribute("aria-hidden", "false");
+      return new Promise((resolve) => {
+        resolver = resolve;
+      });
+    }
+
+    function closeModal(ok) {
+      modal.classList.remove("show");
+      modal.setAttribute("aria-hidden", "true");
+      if (resolver) resolver(ok);
+      resolver = null;
+    }
+
+    cancelBtn.addEventListener("click", () => closeModal(false));
+    okBtn.addEventListener("click", () => closeModal(true));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal(false);
+    });
+
+    document.querySelectorAll(".confirm-payment-form").forEach((form) => {
+      form.addEventListener("submit", async function (e) {
+        const btn = this.querySelector('button[type="submit"]');
+        if (!btn) return;
+        e.preventDefault();
+        const orderId = this.dataset.orderId || "";
+        const user = this.dataset.user || "";
+        const plan = this.dataset.plan || "";
+        const ok = await openModal(
+          `{{ tx('Xác nhận đã nhận tiền cho đơn', 'Confirm payment received for order') }} ${orderId} (${user} - ${plan})?`,
+        );
+        if (ok) this.submit();
+      });
+    });
+
+    document.querySelectorAll(".clip-toggle").forEach((node) => {
+      node.addEventListener("click", (e) => {
+        e.stopPropagation();
+        node.classList.toggle("is-expanded");
+      });
+    });
+  })();
+</script>
+{% endblock %}

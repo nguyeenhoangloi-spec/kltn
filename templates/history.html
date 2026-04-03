@@ -1,0 +1,119 @@
+{% extends 'base.html' %} {% block title %}{{ tx('Lịch sử', 'History') }} |
+DogBreed.AI{% endblock %} {% block extra_css %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/pages/history.css') }}"
+/>
+{% endblock %} {% block content %}
+<section class="history-hero">
+  <div>
+    <span class="kicker"
+      ><i class="bi bi-collection-fill me-1"></i> {{ tx('Lịch sử dự đoán',
+      'Prediction history') }}</span
+    >
+    <h1>{{ tx('Lịch sử nhận diện', 'Recognition history') }}</h1>
+    <p>
+      {{ tx('Bạn có tổng cộng', 'You have') }} {{ total_records }} {{ tx('bản
+      ghi dự đoán.', 'prediction records in total.') }}
+    </p>
+  </div>
+  <a href="{{ url_for('predict.upload_page') }}" class="btn btn-new-upload">
+    <i class="bi bi-plus-circle-fill me-1"></i>{{ tx('Nhận diện mới', 'New
+    prediction') }}
+  </a>
+</section>
+
+{% if predictions and predictions|length > 0 %}
+<section class="history-grid">
+  {% for pred in predictions %}
+  <article class="history-card">
+    <a href="/{{ pred.image_path }}" target="_blank" class="image-link">
+      <img
+        src="/{{ pred.image_path }}"
+        alt="{{ tx('Ảnh nhận diện', 'Detected image') }}"
+        class="history-image"
+      />
+    </a>
+    <div class="history-body">
+      <h3>{{ pred.breed or tx('Chưa xác định', 'Unknown') }}</h3>
+      <div class="meta-row">
+        <span
+          ><i class="bi bi-tag-fill"></i> {{ pred.species or tx('Chó', 'Dog')
+          }}</span
+        >
+        <span>
+          {% if pred.confidence is not none %} {{ '%.1f'|format((pred.confidence
+          or 0) * 100) }}% {% else %} 0.0% {% endif %}
+        </span>
+      </div>
+      <div class="mini-track">
+        <div
+          class="mini-fill"
+          data-width="{{ ((pred.confidence or 0) * 100)|int }}"
+        ></div>
+      </div>
+      <small>
+        <i class="bi bi-calendar3"></i>
+        {{ pred.created_at.strftime('%d/%m/%Y %H:%M') if pred.created_at else ''
+        }}
+      </small>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+<nav
+  class="history-pagination"
+  aria-label="{{ tx('Phân trang lịch sử', 'History pagination') }}"
+>
+  {% if page > 1 %}
+  <a href="{{ url_for('history.history', page=page-1) }}" class="page-btn"
+    >← {{ tx('Trước', 'Previous') }}</a
+  >
+  {% else %}
+  <span class="page-btn disabled">← {{ tx('Trước', 'Previous') }}</span>
+  {% endif %}
+
+  <div class="page-numbers">
+    {% for p in range(1, total_pages + 1) %} {% if p == page %}
+    <span class="page-number active">{{ p }}</span>
+    {% elif p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+    <a href="{{ url_for('history.history', page=p) }}" class="page-number"
+      >{{ p }}</a
+    >
+    {% elif p == page - 3 or p == page + 3 %}
+    <span class="page-ellipsis">…</span>
+    {% endif %} {% endfor %}
+  </div>
+
+  {% if page < total_pages %}
+  <a href="{{ url_for('history.history', page=page+1) }}" class="page-btn"
+    >{{ tx('Sau', 'Next') }} →</a
+  >
+  {% else %}
+  <span class="page-btn disabled">{{ tx('Sau', 'Next') }} →</span>
+  {% endif %}
+</nav>
+{% else %}
+<section class="empty-state">
+  <i class="bi bi-inboxes-fill"></i>
+  <h3>{{ tx('Chưa có lịch sử nhận diện', 'No recognition history yet') }}</h3>
+  <p>
+    {{ tx('Hãy tải ảnh đầu tiên để bắt đầu hành trình dự đoán giống chó.',
+    'Upload your first image to start breed prediction.') }}
+  </p>
+  <a href="{{ url_for('predict.upload_page') }}" class="btn btn-new-upload"
+    >{{ tx('Bắt đầu ngay', 'Start now') }}</a
+  >
+</section>
+{% endif %} {% endblock %} {% block extra_js %}
+<script>
+  (function () {
+    document.querySelectorAll(".mini-fill[data-width]").forEach((el) => {
+      const raw = Number(el.getAttribute("data-width") || 0);
+      const pct = Math.max(0, Math.min(100, raw));
+      el.style.width = `${pct}%`;
+    });
+  })();
+</script>
+{% endblock %}

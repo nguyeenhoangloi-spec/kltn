@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tx('Quản trị Người dùng', 'Admin User') }} #{{ user.id }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/users.css') }}" />
+{% endblock %}
+
+{% block content %}
+<section class="admin-shell">
+  <aside class="admin-sidebar">
+    <h3>{{ tx('Quản trị', 'Admin') }}</h3>
+    <a class="active" href="{{ url_for('users.list_users') }}"><i class="bi bi-people-fill"></i> {{ tx('Người dùng', 'Users') }}</a>
+    <a href="{{ url_for('users.confirmations_list') }}"><i class="bi bi-receipt-cutoff"></i> {{ tx('Duyệt thanh toán', 'Payment approvals') }}</a>
+    <a href="{{ url_for('dashboard.dashboard') }}"><i class="bi bi-speedometer2"></i> {{ tx('Bảng điều khiển', 'Dashboard') }}</a>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-head">
+      <div>
+        <h1>{{ tx('Chi tiết người dùng', 'User details') }}</h1>
+        <p>#{{ user.id }} • {{ user.username }} • {{ (user.role or 'user')|upper }}</p>
+      </div>
+      <a class="btn btn-admin-outline" href="{{ url_for('users.list_users') }}">← {{ tx('Quay lại danh sách', 'Back to list') }}</a>
+    </div>
+
+    <div class="admin-detail-grid">
+      <article class="detail-card">
+        <h3>{{ tx('Thông tin tài khoản', 'Account information') }}</h3>
+        <div class="kv"><span>{{ tx('Tên đăng nhập', 'Username') }}</span><strong>{{ user.username }}</strong></div>
+        <div class="kv"><span>{{ tx('Họ tên', 'Full name') }}</span><strong>{{ user.fullname or '-' }}</strong></div>
+        <div class="kv"><span>{{ tx('Email', 'Email') }}</span><strong>{{ user.email or '-' }}</strong></div>
+        <div class="kv"><span>{{ tx('Vai trò', 'Role') }}</span><span class="badge role {{ 'admin' if (user.role or 'user') == 'admin' else 'user' }}">{{ (user.role or 'user')|upper }}</span></div>
+        <div class="kv"><span>{{ tx('Trạng thái', 'Status') }}</span><span class="badge status {{ 'active' if user.is_active else 'locked' }}">{{ tx('Hoạt động', 'Active') if user.is_active else tx('Đã khóa', 'Locked') }}</span></div>
+        <div class="kv"><span>{{ tx('Ngày tạo', 'Created at') }}</span><strong>{{ user.created_at.strftime('%d/%m/%Y %H:%M') if user.created_at else '-' }}</strong></div>
+      </article>
+
+      <article class="detail-card">
+        <h3>{{ tx('Gói & hạn mức', 'Plan & quota') }}</h3>
+        <div class="kv"><span>{{ tx('Gói hiện tại', 'Current plan') }}</span><span class="badge plan {{ (user.plan or 'free')|lower }}">{{ (user.plan or 'free')|upper }}</span></div>
+        <div class="kv"><span>{{ tx('Hạn gói', 'Plan expires') }}</span><strong>{{ user.plan_expire.strftime('%d/%m/%Y %H:%M') if user.plan_expire else '-' }}</strong></div>
+        <div class="kv"><span>{{ tx('Ads đã xem', 'Ads watched') }}</span><strong>{{ user.ad_views_used if user.ad_views_used is not none else 0 }}</strong></div>
+        <div class="kv"><span>{{ tx('Unlock còn lại', 'Unlocks remaining') }}</span><strong>{{ user.ad_unlocks_remaining if user.ad_unlocks_remaining is not none else 0 }}</strong></div>
+
+        <form id="setPlanForm" method="POST" action="{{ url_for('users.set_user_plan') }}" class="inline-plan-form">
+          <input type="hidden" name="user_id" value="{{ user.id }}" />
+          <select name="plan" aria-label="{{ tx('Chọn gói', 'Choose plan') }}">
+            <option value="free" {{ 'selected' if (user.plan or 'free') == 'free' else '' }}>FREE</option>
+            <option value="basic" {{ 'selected' if (user.plan or '') == 'basic' else '' }}>BASIC</option>
+            <option value="pro" {{ 'selected' if (user.plan or '') == 'pro' else '' }}>PRO</option>
+            <option value="enterprise" {{ 'selected' if (user.plan or '') == 'enterprise' else '' }}>ENTERPRISE</option>
+          </select>
+          <button type="submit" class="btn btn-mini">{{ tx('Cấp gói', 'Set plan') }}</button>
+        </form>
+      </article>
+
+      <article class="detail-card danger-zone">
+        <h3>{{ tx('Vùng thao tác nhạy cảm', 'Sensitive actions') }}</h3>
+        <p>{{ tx('Thao tác dưới đây có thể ảnh hưởng trực tiếp đến người dùng.', 'Actions below can directly affect this user.') }}</p>
+        <div class="danger-actions">
+          <button
+            type="button"
+            class="btn btn-mini"
+            id="toggleUserBtn"
+            data-user-id="{{ user.id }}"
+            data-active="{{ '1' if user.is_active else '0' }}"
+            data-username="{{ user.username }}"
+          >
+            {{ tx('Khoá tài khoản', 'Lock account') if user.is_active else tx('Mở khoá tài khoản', 'Unlock account') }}
+          </button>
+          <button type="button" class="btn btn-mini danger" id="deleteUserBtn" data-user-id="{{ user.id }}" data-username="{{ user.username }}">
+            {{ tx('Xoá người dùng', 'Delete user') }}
+          </button>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="modal-overlay" id="confirmModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <h3 id="modalTitle">{{ tx('Xác nhận', 'Confirm') }}</h3>
+    <p id="modalText">{{ tx('Bạn có chắc?', 'Are you sure?') }}</p>
+    <div id="modalInputWrap" class="d-none">
+      <label for="modalConfirmInput">{{ tx('Nhập DELETE hoặc tên đăng nhập để xác nhận', 'Type DELETE or username to confirm') }}</label>
+      <input id="modalConfirmInput" type="text" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-admin-outline" type="button" id="modalCancel">{{ tx('Huỷ', 'Cancel') }}</button>
+      <button class="btn btn-admin-primary" type="button" id="modalOk">{{ tx('Xác nhận', 'Confirm') }}</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const modal = document.getElementById('confirmModal');
+    const modalText = document.getElementById('modalText');
+    const modalInputWrap = document.getElementById('modalInputWrap');
+    const modalInput = document.getElementById('modalConfirmInput');
+    const modalCancel = document.getElementById('modalCancel');
+    const modalOk = document.getElementById('modalOk');
+
+    let resolver = null;
+
+    function openModal({ text, needInput = false }) {
+      modalText.textContent = text || "{{ tx('Xác nhận thao tác', 'Confirm action') }}";
+      modalInputWrap.classList.toggle('d-none', !needInput);
+      if (!needInput) modalInput.value = '';
+      modal.classList.add('show');
+      modal.setAttribute('aria-hidden', 'false');
+      return new Promise((resolve) => {
+        resolver = resolve;
+      });
+    }
+
+    function closeModal(payload) {
+      modal.classList.remove('show');
+      modal.setAttribute('aria-hidden', 'true');
+      if (resolver) resolver(payload);
+      resolver = null;
+    }
+
+    modalCancel.addEventListener('click', () => closeModal({ ok: false }));
+    modalOk.addEventListener('click', () => closeModal({ ok: true, value: (modalInput.value || '').trim() }));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal({ ok: false });
+    });
+
+    async function postJson(url, body) {
+      const csrfToken = window.CSRF_TOKEN || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+      const res = await fetch(url, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: body
+          ? { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken }
+          : { 'X-CSRF-Token': csrfToken },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await res.json().catch(() => null);
+      return { res, data };
+    }
+
+    const setPlanForm = document.getElementById('setPlanForm');
+    if (setPlanForm) {
+      setPlanForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const plan = this.querySelector('select[name="plan"]')?.value || 'free';
+        const ans = await openModal({ text: `{{ tx('Cấp gói', 'Set plan') }} ${plan.toUpperCase()} {{ tx('cho người dùng này?', 'for this user?') }}` });
+        if (ans.ok) this.submit();
+      });
+    }
+
+    const toggleBtn = document.getElementById('toggleUserBtn');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', async () => {
+        const userId = toggleBtn.dataset.userId;
+        const username = toggleBtn.dataset.username || "{{ tx('người dùng', 'user') }}";
+        const isActive = toggleBtn.dataset.active === '1';
+        const ans = await openModal({ text: isActive ? `{{ tx('Khoá tài khoản', 'Lock account') }} ${username}?` : `{{ tx('Mở khoá tài khoản', 'Unlock account') }} ${username}?` });
+        if (!ans.ok) return;
+        const url = isActive ? `/users/lock/${userId}` : `/users/unlock/${userId}`;
+        const { res, data } = await postJson(url);
+        if (!res.ok || !data?.success) {
+          alert(data?.error || "{{ tx('Thao tác thất bại.', 'Action failed.') }}");
+          return;
+        }
+        location.reload();
+      });
+    }
+
+    const delBtn = document.getElementById('deleteUserBtn');
+    if (delBtn) {
+      delBtn.addEventListener('click', async () => {
+        const userId = delBtn.dataset.userId;
+        const username = delBtn.dataset.username || "{{ tx('người dùng', 'user') }}";
+        const ans = await openModal({ text: `{{ tx('Xóa người dùng', 'Delete user') }} ${username}? {{ tx('Hành động không thể hoàn tác.', 'This action cannot be undone.') }}`, needInput: true });
+        if (!ans.ok) return;
+        const typed = (ans.value || '').trim();
+        const valid = typed.toUpperCase() === 'DELETE' || typed.toLowerCase() === username.toLowerCase();
+        if (!valid) {
+          alert("{{ tx('Xác nhận không đúng.', 'Invalid confirmation.') }}");
+          return;
+        }
+        const { res, data } = await postJson(`/users/delete/${userId}`, { confirm: typed });
+        if (!res.ok || !data?.success) {
+          alert(data?.error || "{{ tx('Xóa thất bại.', 'Delete failed.') }}");
+          return;
+        }
+        window.location.href = "{{ url_for('users.list_users') }}";
+      });
+    }
+  })();
+</script>
+{% endblock %}

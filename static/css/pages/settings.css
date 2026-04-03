@@ -1,0 +1,292 @@
+.settings-page {
+  --settings-gap-top: 1.05rem;
+  --settings-gap-inner: 0.82rem;
+}
+
+.settings-page {
+  display: grid;
+  gap: var(--settings-gap-top);
+}
+
+.settings-hero {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background:
+    radial-gradient(
+      700px 300px at 5% 0%,
+      color-mix(in srgb, var(--accent) 18%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--brand) 8%, var(--surface) 92%),
+      var(--surface)
+    );
+  box-shadow: var(--shadow);
+  padding: 1.1rem 1.15rem;
+}
+
+.settings-hero .kicker {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--brand-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.28rem 0.68rem;
+  margin-bottom: 0.62rem;
+}
+
+.settings-hero h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.3rem, 2.3vw, 1.85rem);
+}
+
+.settings-hero p {
+  margin: 0.48rem 0 0;
+  color: var(--text-soft);
+}
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: var(--settings-gap-inner);
+}
+
+.settings-side {
+  position: sticky;
+  top: 88px;
+  align-self: start;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 0.92rem;
+  box-shadow: var(--shadow);
+  padding: 0.5rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.settings-side a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--text-soft);
+  border-radius: 0.62rem;
+  padding: 0.56rem 0.68rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.settings-side a:hover,
+.settings-side a:focus {
+  color: var(--brand-strong);
+  background: var(--surface-soft);
+}
+
+.settings-main {
+  display: grid;
+  gap: var(--settings-gap-inner);
+}
+
+.settings-card {
+  border: 1px solid var(--border);
+  border-radius: 0.92rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  padding: 0.95rem;
+}
+
+.settings-card h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.02rem;
+}
+
+.field {
+  margin-top: 0.85rem;
+  display: grid;
+  gap: 0.38rem;
+}
+
+.field label {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.field small {
+  color: var(--text-soft);
+}
+
+.field input[type="text"],
+.field select {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 0.95rem;
+  padding: 0.56rem 0.72rem;
+  outline: none;
+}
+
+.field input[type="text"]:disabled {
+  opacity: 0.85;
+  cursor: not-allowed;
+}
+
+.field select:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 0.18rem color-mix(in srgb, var(--brand) 22%, transparent);
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.58rem;
+}
+
+.theme-option {
+  border: 1px solid var(--border);
+  border-radius: 0.72rem;
+  background: var(--surface-soft);
+  padding: 0.62rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.theme-option:hover {
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--border));
+}
+
+.theme-option input {
+  accent-color: var(--brand);
+}
+
+.theme-option span {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.switch-row {
+  margin-top: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface-soft);
+  padding: 0.72rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.switch-row strong {
+  color: var(--text);
+  display: block;
+  font-size: 0.95rem;
+}
+
+.switch-row small {
+  color: var(--text-soft);
+  display: block;
+}
+
+.switch-row input[type="checkbox"] {
+  width: 1.12rem;
+  height: 1.12rem;
+  accent-color: var(--brand);
+}
+
+.warn-box {
+  margin-top: 0.85rem;
+  border: 1px dashed color-mix(in srgb, #ef4444 40%, var(--border));
+  border-radius: 0.72rem;
+  background: color-mix(in srgb, #ef4444 8%, var(--surface));
+  color: var(--text-soft);
+  padding: 0.72rem;
+  font-size: 0.92rem;
+}
+
+.privacy-actions,
+.settings-actions {
+  margin-top: 0.82rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.btn-save,
+.btn-outline-soft,
+.btn-danger-soft {
+  border-radius: 0.7rem;
+  border: 1px solid transparent;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 0.52rem 0.9rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-save {
+  background: linear-gradient(140deg, var(--brand), var(--brand-strong));
+  color: #fff;
+}
+
+.btn-save:hover {
+  color: #fff;
+  opacity: 0.95;
+}
+
+.btn-outline-soft {
+  background: var(--surface-soft);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.btn-outline-soft:hover {
+  color: var(--brand-strong);
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
+}
+
+.btn-danger-soft {
+  border-color: color-mix(in srgb, #ef4444 45%, var(--border));
+  background: color-mix(in srgb, #ef4444 10%, var(--surface));
+  color: #b42318;
+}
+
+.btn-danger-soft:hover {
+  background: color-mix(in srgb, #ef4444 16%, var(--surface));
+  color: #992013;
+}
+
+@media (max-width: 991.98px) {
+  .settings-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-side {
+    position: static;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .theme-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .settings-side {
+    grid-template-columns: 1fr;
+  }
+}

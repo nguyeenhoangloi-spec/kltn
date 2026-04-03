@@ -1,0 +1,168 @@
+{% extends "base.html" %} {% block title %}{{ tx('Lịch sử thanh toán', 'Payment
+history') }}{% endblock %} {% block extra_css %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/pages/monetization.css') }}"
+/>
+{% endblock %} {% block content %}
+<section class="payments-page">
+  <article class="payments-hero">
+    <div>
+      <span class="kicker"
+        ><i class="bi bi-receipt-cutoff me-1"></i> {{ tx('Quản lý đơn hàng',
+        'Order management') }}</span
+      >
+      <h1>{{ tx('Lịch sử thanh toán', 'Payment history') }}</h1>
+      <p>
+        {{ tx('Các đơn bạn đã tạo và trạng thái xử lý hiện tại.', 'Orders you
+        created and their current processing status.') }}
+      </p>
+    </div>
+
+    <div class="payments-plan-card">
+      <span>{{ tx('Gói hiện tại', 'Current plan') }}</span>
+      <strong
+        >{{ quota_info.plan|upper if quota_info and quota_info.plan else 'FREE'
+        }}</strong
+      >
+      {% if quota_info and quota_info.plan_expire %}
+      <small>
+        {{ tx('Hạn sử dụng đến', 'Expires at') }} {{
+        quota_info.plan_expire.strftime('%d/%m/%Y %H:%M') }}
+      </small>
+      {% elif quota_info and quota_info.plan != 'free' %}
+      <small>{{ tx('Không xác định hạn sử dụng', 'No expiry info') }}</small>
+      {% else %}
+      <small
+        >{{ tx('Bạn đang dùng gói miễn phí', 'You are on free plan') }}</small
+      >
+      {% endif %}
+    </div>
+  </article>
+
+  <article class="payments-table-card">
+    <div class="payments-table-head">
+      <h2>{{ tx('Đơn gần đây', 'Recent orders') }}</h2>
+      <span class="payments-count"
+        >{{ orders|length }} {{ tx('đơn', 'orders') }}</span
+      >
+    </div>
+
+    <div class="payments-table-scroll">
+      <table class="payments-table">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>{{ tx('Gói', 'Plan') }}</th>
+            <th>{{ tx('Phương thức', 'Method') }}</th>
+            <th>{{ tx('Số tiền', 'Amount') }}</th>
+            <th>{{ tx('Trạng thái', 'Status') }}</th>
+            <th>{{ tx('Tạo lúc', 'Created at') }}</th>
+            <th>{{ tx('Xác nhận', 'Confirmed') }}</th>
+            <th>{{ tx('Thao tác', 'Action') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in orders %}
+          <tr>
+            <td class="order-id-cell"><code>#{{ o.order_id }}</code></td>
+            <td>
+              <span class="badge-pill plan-pill"
+                >{{ (o.plan or '').upper() }}</span
+              >
+            </td>
+            <td>
+              <span class="badge-pill method-pill"
+                >{{ (o.payment_method or '').upper() }}</span
+              >
+            </td>
+            <td class="amount-cell">
+              <strong
+                >{{ '{:,}'.format(o.amount_vnd or 0).replace(',', '.')
+                }}đ</strong
+              >
+            </td>
+            <td>
+              <span
+                class="status-badge status-{{ (o.status or 'pending')|replace('_', '-') }} {{ 'status-badge-active' if o.status in ['paid', 'user_confirmed'] else 'status-badge-inactive' }}"
+              >
+                {{ 'PAID' if o.status == 'paid' else ('ĐÃ BÁO CHUYỂN' if
+                o.status == 'user_confirmed' else (o.status or
+                'PENDING')|upper)|replace('ĐÃ BÁO CHUYỂN', tx('ĐÃ BÁO CHUYỂN',
+                'TRANSFER REPORTED')) }}
+              </span>
+            </td>
+            <td class="payment-date">
+              {{ o.created_at.strftime('%d/%m/%Y %H:%M') if o.created_at and
+              o.created_at.strftime is defined else (o.created_at or '-') }}
+            </td>
+            <td class="payment-date">
+              {{ o.confirmed_at.strftime('%d/%m/%Y %H:%M') if o.confirmed_at and
+              o.confirmed_at.strftime is defined else (o.confirmed_at or '-') }}
+            </td>
+            <td class="action-cell">
+              {% if o.status == 'pending' %} {% if
+              config.get('ALLOW_MANUAL_TRANSFER_CONFIRM', True) %}
+              <form
+                method="post"
+                action="{{ url_for('predict.confirm_transfer') }}"
+                class="confirm-transfer-form"
+              >
+                <input type="hidden" name="order_id" value="{{ o.order_id }}" />
+                <button
+                  type="submit"
+                  class="btn btn-confirm-transfer btn-sm confirm-transfer-btn"
+                >
+                  <i class="bi bi-check-circle-fill me-1"></i>
+                  {{ tx('Tôi đã chuyển tiền', 'I have transferred') }}
+                </button>
+              </form>
+              {% else %}
+              <span
+                class="status-badge status-badge-active status-user-confirmed"
+                >{{ tx('Chờ hệ thống xác nhận', 'Waiting for system
+                confirmation') }}</span
+              >
+              {% endif %} {% elif o.status == 'user_confirmed' %}
+              <span
+                class="status-badge status-badge-active status-user-confirmed"
+                >{{ tx('Đang chờ admin', 'Waiting for admin') }}</span
+              >
+              {% else %}
+              <span class="action-placeholder">-</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="payments-empty">
+              {{ tx('Bạn chưa có đơn thanh toán nào.', 'You have no payment
+              orders yet.') }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <div class="payments-page-actions">
+    <a class="btn btn-plan" href="{{ url_for('predict.upgrade') }}">
+      <i class="bi bi-stars me-1"></i>{{ tx('Nâng cấp gói', 'Upgrade plan') }}
+    </a>
+  </div>
+</section>
+{% endblock %} {% block extra_js %}
+<script>
+  (function () {
+    document.querySelectorAll(".confirm-transfer-form").forEach((form) => {
+      form.addEventListener("submit", function () {
+        const btn = this.querySelector(".confirm-transfer-btn");
+        if (!btn) return;
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>{{ tx('Đang gửi...', 'Sending...') }}`;
+      });
+    });
+  })();
+</script>
+{% endblock %}

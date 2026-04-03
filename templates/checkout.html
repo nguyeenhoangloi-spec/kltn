@@ -1,0 +1,146 @@
+{% extends 'base.html' %} {% block title %}{{ tx('Thanh toán', 'Checkout') }} |
+DogBreed.AI{% endblock %} {% block extra_css %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/pages/monetization.css') }}"
+/>
+{% endblock %} {% block content %}
+<section class="checkout-hero">
+  <div>
+    <span class="kicker"
+      ><i class="bi bi-qr-code-scan me-1"></i> {{ tx('Thanh toán bảo mật',
+      'Secure checkout') }}</span
+    >
+    <h1>{{ tx('Thanh toán gói', 'Checkout plan') }} {{ plan|upper }}</h1>
+    <p>
+      {{ tx('Quét mã QR để chuyển khoản, sau đó xác nhận để hệ thống kích hoạt
+      gói.', 'Scan the QR code to transfer, then confirm to activate your
+      plan.') }}
+    </p>
+  </div>
+</section>
+
+<section class="checkout-grid">
+  <article class="checkout-card order-card">
+    <h2>{{ tx('Thông tin đơn hàng', 'Order details') }}</h2>
+    <div class="order-list">
+      <div class="row">
+        <span>{{ tx('Mã đơn', 'Order ID') }}</span
+        ><strong>#{{ order_id }}</strong>
+      </div>
+      <div class="row">
+        <span>{{ tx('Gói', 'Plan') }}</span><strong>{{ plan|upper }}</strong>
+      </div>
+      <div class="row">
+        <span>{{ tx('Phương thức', 'Method') }}</span
+        ><strong>{{ payment_method|upper }}</strong>
+      </div>
+      <div class="row total">
+        <span>{{ tx('Số tiền', 'Amount') }}</span>
+        <strong>
+          {% if amount_vnd and amount_vnd > 0 %} {{
+          "{:,}".format(amount_vnd).replace(",", ".") }}đ {% else %} {{ tx('Liên
+          hệ', 'Contact us') }} {% endif %}
+        </strong>
+      </div>
+    </div>
+
+    <div class="bank-guide">
+      <h3>{{ tx('Hướng dẫn chuyển khoản', 'Transfer instructions') }}</h3>
+      <ol>
+        <li>
+          {{ tx('Mở app ngân hàng và quét mã QR bên phải.', 'Open your banking
+          app and scan the QR code.') }}
+        </li>
+        <li>
+          {{ tx('Kiểm tra đúng số tiền và nội dung chuyển khoản.', 'Verify
+          amount and transfer content.') }}
+        </li>
+        <li>
+          {{ tx('Sau khi chuyển, bấm nút', 'After transfer, click') }}
+          <b>{{ tx('Tôi đã chuyển tiền', 'I have transferred') }}</b>.
+        </li>
+      </ol>
+      <div class="bank-meta">
+        <div>
+          <span>{{ tx('Ngân hàng:', 'Bank:') }}</span>
+          <strong>{{ config.get('VIETQR_BANK_NAME', 'Vietcombank') }}</strong>
+        </div>
+        <div>
+          <span>{{ tx('Số TK:', 'Account No.:') }}</span>
+          <strong
+            >{{ config.get('VIETQR_ACCOUNT_NUMBER', tx('Chưa cấu hình', 'Not
+            configured')) }}</strong
+          >
+        </div>
+        <div>
+          <span>{{ tx('Chủ TK:', 'Account Name:') }}</span>
+          <strong>{{ config.get('VIETQR_ACCOUNT_NAME', 'DOG AI APP') }}</strong>
+        </div>
+        <div>
+          <span>{{ tx('Nội dung:', 'Transfer note:') }}</span>
+          <strong>DOGAI {{ (plan or 'pro')|upper }} {{ order_id }}</strong>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="checkout-card qr-card">
+    <h2>{{ tx('Mã QR thanh toán', 'Payment QR code') }}</h2>
+    {% if qr_available %}
+    <div class="qr-large-wrap">
+      <img
+        class="qr-large"
+        src="{{ url_for('predict.payment_qr_png') }}"
+        alt="{{ tx('QR thanh toán VietQR', 'VietQR payment code') }}"
+      />
+    </div>
+    {% else %}
+    <div class="qr-missing">
+      {{ tx('Thiếu thư viện tạo QR. Cài thêm', 'Missing QR generation library.
+      Install') }} <code>qrcode</code> {{ tx('để hiển thị QR.', 'to display
+      QR.') }}
+    </div>
+    {% endif %}
+
+    <div class="confirm-area">
+      {% if config.get('ALLOW_MANUAL_TRANSFER_CONFIRM', True) %}
+      <form
+        method="post"
+        action="{{ url_for('predict.confirm_transfer') }}"
+        id="confirmTransferForm"
+      >
+        <input type="hidden" name="order_id" value="{{ order_id }}" />
+        <button
+          type="submit"
+          class="btn btn-confirm-transfer"
+          id="confirmTransferBtn"
+        >
+          <i class="bi bi-check-circle-fill me-1"></i>{{ tx('Tôi đã chuyển
+          tiền', 'I have transferred') }}
+        </button>
+      </form>
+      {% else %}
+      <div class="manual-disabled">
+        {{ tx('Hệ thống đang dùng webhook tự xác nhận, bạn không cần xác nhận
+        thủ công.', 'Auto-confirm webhook is enabled. No manual confirmation is
+        needed.') }}
+      </div>
+      {% endif %}
+    </div>
+  </article>
+</section>
+{% endblock %} {% block extra_js %}
+<script>
+  (function () {
+    const form = document.getElementById("confirmTransferForm");
+    const btn = document.getElementById("confirmTransferBtn");
+    if (!form || !btn) return;
+
+    form.addEventListener("submit", function () {
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>{{ tx('Đang gửi xác nhận...', 'Sending confirmation...') }}`;
+    });
+  })();
+</script>
+{% endblock %}

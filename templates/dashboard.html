@@ -1,0 +1,149 @@
+{% extends 'base.html' %} {% block title %}{{ tx('Bảng điều khiển', 'Dashboard')
+}} | DogBreed.AI{% endblock %} {% block extra_css %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/pages/dashboard.css') }}"
+/>
+{% endblock %} {% block content %}
+<section class="dash-hero">
+  <div>
+    <span class="kicker"
+      ><i class="bi bi-speedometer2 me-1"></i> {{ tx('Bảng điều khiển',
+      'Dashboard') }}</span
+    >
+    <h1>
+      {{ tx('Xin chào', 'Hello') }} {{ session.get('fullname') or
+      session.get('username') }}
+    </h1>
+    <p>
+      {{ tx('Theo dõi nhanh hoạt động nhận diện, lịch sử và hiệu suất dự đoán
+      của bạn.', 'Track your recognition activity, history, and prediction
+      performance quickly.') }}
+    </p>
+  </div>
+  <div class="hero-actions">
+    <a
+      href="{{ url_for('predict.upload_page') }}"
+      class="btn btn-primary-action"
+    >
+      <i class="bi bi-cloud-upload-fill me-1"></i> {{ tx('Tải ảnh mới', 'Upload
+      new image') }}
+    </a>
+    <a href="{{ url_for('history.history') }}" class="btn btn-secondary-action">
+      <i class="bi bi-clock-history me-1"></i> {{ tx('Xem lịch sử', 'View
+      history') }}
+    </a>
+  </div>
+</section>
+
+<section class="dash-stats">
+  {% set ns = namespace(total_conf=0.0, total_count=0) %} {% for pred in
+  recent_predictions %} {% if pred.confidence is not none %} {% set
+  ns.total_conf = ns.total_conf + (pred.confidence or 0) %} {% set
+  ns.total_count = ns.total_count + 1 %} {% endif %} {% endfor %}
+  <article class="stat-card">
+    <span class="label"
+      >{{ tx('Tổng lần dự đoán gần đây', 'Recent predictions total') }}</span
+    >
+    <strong class="value">{{ recent_predictions|length }}</strong>
+  </article>
+  <article class="stat-card">
+    <span class="label"
+      >{{ tx('Độ tin cậy trung bình (6 ảnh)', 'Average confidence (6 images)')
+      }}</span
+    >
+    <strong class="value">
+      {% if ns.total_count > 0 %} {{ '%.1f'|format((ns.total_conf /
+      ns.total_count) * 100) }}% {% else %} 0.0% {% endif %}
+    </strong>
+  </article>
+  <article class="stat-card">
+    <span class="label">{{ tx('Đi đến thống kê', 'Go to statistics') }}</span>
+    <strong class="value"
+      ><a href="{{ url_for('statistics.statistics') }}"
+        >{{ tx('Mở thống kê', 'Open stats') }} →</a
+      ></strong
+    >
+  </article>
+</section>
+
+<section class="dash-grid">
+  <article class="dash-card recent-card">
+    <div class="card-head">
+      <h2>
+        <i class="bi bi-images me-2"></i>{{ tx('6 kết quả gần nhất', 'Latest 6
+        results') }}
+      </h2>
+      <a href="{{ url_for('history.history') }}">{{ tx('Tất cả', 'All') }}</a>
+    </div>
+
+    {% if recent_predictions and recent_predictions|length > 0 %}
+    <div class="recent-grid">
+      {% for pred in recent_predictions %}
+      <div class="recent-item">
+        <div class="thumb-wrap">
+          <img
+            src="/{{ pred.image_path }}"
+            alt="{{ tx('Ảnh nhận diện', 'Detected image') }}"
+          />
+        </div>
+        <div class="recent-meta">
+          <strong>{{ pred.breed or tx('Chưa xác định', 'Unknown') }}</strong>
+          <span>
+            {% if pred.confidence is not none %} {{
+            '%.1f'|format((pred.confidence or 0) * 100) }}% {% else %} 0.0% {%
+            endif %}
+          </span>
+          <small
+            >{{ pred.created_at.strftime('%d/%m/%Y %H:%M') if pred.created_at
+            else '' }}</small
+          >
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-inboxes-fill"></i>
+      <p>
+        {{ tx('Bạn chưa có lịch sử nhận diện nào.', 'You do not have any
+        recognition history yet.') }}
+      </p>
+      <a
+        href="{{ url_for('predict.upload_page') }}"
+        class="btn btn-primary-action"
+        >{{ tx('Bắt đầu ngay', 'Start now') }}</a
+      >
+    </div>
+    {% endif %}
+  </article>
+
+  <article class="dash-card quick-card">
+    <h2>
+      <i class="bi bi-lightning-charge-fill me-2"></i>{{ tx('Truy cập nhanh',
+      'Quick access') }}
+    </h2>
+    <div class="quick-links">
+      <a href="{{ url_for('predict.upload_page') }}"
+        ><i class="bi bi-cloud-upload"></i> {{ tx('Tải ảnh & Phân tích', 'Upload
+        & Predict') }}</a
+      >
+      <a href="{{ url_for('history.history') }}"
+        ><i class="bi bi-clock-history"></i> {{ tx('Lịch sử dự đoán',
+        'Prediction history') }}</a
+      >
+      <a href="{{ url_for('statistics.statistics') }}"
+        ><i class="bi bi-bar-chart-fill"></i> {{ tx('Thống kê cá nhân',
+        'Personal statistics') }}</a
+      >
+      <a href="{{ url_for('predict.upgrade') }}"
+        ><i class="bi bi-stars"></i> {{ tx('Nâng cấp gói', 'Upgrade plan') }}</a
+      >
+      <a href="{{ url_for('settings.settings') }}"
+        ><i class="bi bi-gear-fill"></i> {{ tx('Cài đặt tài khoản', 'Account
+        settings') }}</a
+      >
+    </div>
+  </article>
+</section>
+{% endblock %}

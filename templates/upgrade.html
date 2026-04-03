@@ -1,0 +1,169 @@
+{% extends 'base.html' %} {% block title %}{{ tx('Nâng cấp gói', 'Upgrade plan')
+}} | DogBreed.AI{% endblock %} {% block extra_css %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/pages/monetization.css') }}"
+/>
+{% endblock %} {% block content %}
+<section class="pricing-hero">
+  <div>
+    <span class="kicker"
+      ><i class="bi bi-stars me-1"></i> {{ tx('Bảng giá & Nâng cấp', 'Pricing &
+      Upgrade') }}</span
+    >
+    <h1>{{ tx('Nâng cấp gói sử dụng', 'Upgrade your plan') }}</h1>
+    {% if current_plan == 'free' or not current_plan %}
+    <p>
+      {{ tx('Bạn đang dùng gói FREE. Nâng cấp để có thêm lượt nhận diện và trải
+      nghiệm mượt hơn.', 'You are on FREE plan. Upgrade for more predictions and
+      smoother experience.') }}
+    </p>
+    {% else %}
+    <p>
+      {{ tx('Bạn đang sử dụng gói', 'You are currently on') }}
+      <strong>{{ current_plan|upper }}</strong>. {{ tx('Có thể gia hạn hoặc nâng
+      cấp gói cao hơn.', 'You can renew or upgrade to a higher plan.') }}
+    </p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="pricing-grid">
+  <article class="pricing-card free">
+    <h3>{{ tx('Miễn phí', 'Free') }}</h3>
+    <div class="price">
+      0đ <span>/ {{ tx('luôn miễn phí', 'forever free') }}</span>
+    </div>
+    <ul>
+      <li>{{ tx('10 lượt nhận diện miễn phí', '10 free predictions') }}</li>
+      <li>
+        {{ tx('Tối đa 3 lần xem quảng cáo để mở khoá', 'Up to 3 ad unlocks') }}
+      </li>
+      <li>{{ tx('Phù hợp dùng thử', 'Great for trial use') }}</li>
+    </ul>
+    <button type="button" class="btn btn-plan" disabled>
+      {{ tx('Gói hiện có', 'Current plan') }}
+    </button>
+  </article>
+
+  <article class="pricing-card">
+    <h3>{{ tx('Cơ bản', 'Basic') }}</h3>
+    <div class="price">1.000đ <span>/ 7 ngày</span></div>
+    <ul>
+      <li>{{ tx('50 lượt nhận diện', '50 predictions') }}</li>
+      <li>{{ tx('Không cần xem quảng cáo', 'No ad required') }}</li>
+      <li>
+        {{ tx('Tiết kiệm cho nhu cầu nhẹ', 'Cost-saving for light usage') }}
+      </li>
+    </ul>
+    <button type="button" class="btn btn-plan" data-plan="basic">
+      {{ tx('Chọn Basic', 'Choose Basic') }}
+    </button>
+  </article>
+
+  <article class="pricing-card pro recommended">
+    <div class="recommend-badge">{{ tx('Khuyên dùng', 'Recommended') }}</div>
+    <h3>Pro</h3>
+    <div class="price">5.000đ <span>/ 30 ngày</span></div>
+    <ul>
+      <li>{{ tx('200 lượt nhận diện', '200 predictions') }}</li>
+      <li>{{ tx('Ưu tiên tốc độ xử lý', 'Priority processing speed') }}</li>
+      <li>{{ tx('Không quảng cáo, dùng thoải mái', 'Ad-free experience') }}</li>
+    </ul>
+    <button type="button" class="btn btn-plan" data-plan="pro">
+      {{ tx('Chọn Pro', 'Choose Pro') }}
+    </button>
+  </article>
+
+  <article class="pricing-card enterprise">
+    <h3>{{ tx('Doanh nghiệp', 'Enterprise') }}</h3>
+    <div class="price">15.000đ <span>/ 90 ngày</span></div>
+    <ul>
+      <li>
+        {{ tx('Không giới hạn lượt nhận diện', 'Unlimited predictions') }}
+      </li>
+      <li>
+        {{ tx('Tối ưu cho sử dụng thường xuyên', 'Optimized for heavy usage') }}
+      </li>
+      <li>{{ tx('Hỗ trợ ưu tiên', 'Priority support') }}</li>
+    </ul>
+    <button type="button" class="btn btn-plan" data-plan="enterprise">
+      {{ tx('Chọn Enterprise', 'Choose Enterprise') }}
+    </button>
+  </article>
+</section>
+
+<section class="checkout-cta">
+  <form
+    method="post"
+    action="{{ url_for('predict.checkout') }}"
+    class="checkout-form"
+    id="checkoutForm"
+  >
+    <div class="checkout-row">
+      <label class="checkout-label" for="plan"
+        >{{ tx('Gói thanh toán', 'Payment plan') }}</label
+      >
+      <select id="plan" name="plan" class="checkout-select" required>
+        <option value="basic">
+          {{ tx('Basic — 1.000đ / 7 ngày / 50 lượt', 'Basic — 1,000đ / 7 days /
+          50 predictions') }}
+        </option>
+        <option value="pro" selected>
+          {{ tx('Pro — 5.000đ / 30 ngày / 200 lượt', 'Pro — 5,000đ / 30 days /
+          200 predictions') }}
+        </option>
+        <option value="enterprise">
+          {{ tx('Enterprise — 15.000đ / 90 ngày / Không giới hạn', 'Enterprise —
+          15,000đ / 90 days / Unlimited') }}
+        </option>
+      </select>
+    </div>
+
+    <input type="hidden" name="payment_method" value="qr" />
+
+    <div class="checkout-actions">
+      <a
+        class="btn btn-outline-plan"
+        href="{{ url_for('predict.upload_page') }}"
+        >{{ tx('Quay lại', 'Back') }}</a
+      >
+      <button class="btn btn-pay" type="submit" id="payBtn">
+        <i class="bi bi-credit-card-fill me-1"></i>{{ tx('Tiếp tục thanh toán',
+        'Continue to checkout') }}
+      </button>
+    </div>
+  </form>
+  <p class="checkout-note">
+    {{ tx('Thanh toán qua VietQR. Chuyển đúng số tiền và nội dung để hệ thống tự
+    ghi nhận.', 'Pay via VietQR. Transfer the exact amount with correct note for
+    automatic confirmation.') }}
+  </p>
+</section>
+{% endblock %} {% block extra_js %}
+<script>
+  (function () {
+    const planSelect = document.getElementById("plan");
+    const planButtons = document.querySelectorAll("[data-plan]");
+    const checkoutForm = document.getElementById("checkoutForm");
+    const payBtn = document.getElementById("payBtn");
+
+    planButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const plan = btn.getAttribute("data-plan");
+        if (!planSelect || !plan) return;
+        planSelect.value = plan;
+        planSelect.focus();
+      });
+    });
+
+    if (checkoutForm) {
+      checkoutForm.addEventListener("submit", () => {
+        if (!payBtn) return;
+        payBtn.disabled = true;
+        payBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>{{ tx('Đang tạo đơn...', 'Creating order...') }}`;
+      });
+    }
+  })();
+</script>
+{% endblock %}

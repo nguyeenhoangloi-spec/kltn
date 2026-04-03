@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="{{ ui_language or 'vi' }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ tx('Đăng nhập', 'Login') }} | DogBreed.AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/pages/auth.css') }}"
+    />
+  </head>
+  <body class="auth-page">
+    <main class="auth-shell">
+      <section class="auth-visual">
+        <div class="visual-brand">
+          <span class="logo-pill"
+            ><i class="bi bi-shield-fill-check"></i> DogBreed.AI</span
+          >
+          <h1>
+            {{ tx('Nhận diện giống chó nhanh và chính xác', 'Fast and accurate
+            dog breed recognition') }}
+          </h1>
+          <p>
+            {{ tx('Nền tảng AI thân thiện cho người yêu thú cưng. Upload ảnh và
+            nhận dự đoán chỉ trong vài giây.', 'A pet-friendly AI platform.
+            Upload an image and get predictions in seconds.') }}
+          </p>
+        </div>
+
+        <div class="dog-illustration" aria-hidden="true">
+          <div class="dog-card">
+            <div class="dog-head">🐶</div>
+            <div class="dog-meta">
+              <strong>Pet AI Assistant</strong>
+              <span
+                >{{ tx('Hỗ trợ 120+ giống chó', 'Supports 120+ dog breeds')
+                }}</span
+              >
+            </div>
+          </div>
+          <div class="feature-badges">
+            <span
+              ><i class="bi bi-patch-check-fill"></i> {{ tx('Confidence rõ
+              ràng', 'Clear confidence scores') }}</span
+            >
+            <span
+              ><i class="bi bi-clock-history"></i> {{ tx('Có lịch sử dự đoán',
+              'Prediction history included') }}</span
+            >
+            <span
+              ><i class="bi bi-phone-fill"></i> {{ tx('Responsive 100%', '100%
+              responsive') }}</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="auth-form-wrap">
+        <div class="auth-card">
+          <header class="auth-head">
+            <h2>{{ tx('Đăng nhập tài khoản', 'Sign in to your account') }}</h2>
+            <p>
+              {{ tx('Tiếp tục với DogBreed.AI để bắt đầu nhận diện ảnh.',
+              'Continue with DogBreed.AI to start image recognition.') }}
+            </p>
+          </header>
+
+          {% with messages = get_flashed_messages(with_categories=true) %} {% if
+          messages %} {% for category, message in messages %}
+          <div class="flash-message {{ category }}">
+            <i class="bi bi-info-circle-fill"></i>
+            <span>{{ message }}</span>
+          </div>
+          {% endfor %} {% endif %} {% endwith %}
+
+          <form method="post" id="loginForm" class="auth-form" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="form-group">
+              <label for="username"
+                >{{ tx('Tên đăng nhập hoặc Email', 'Username or Email')
+                }}</label
+              >
+              <!-- Jinja2/backend field giữ nguyên: name="username" -->
+              <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="{{ tx('vd: username hoặc email@example.com', 'e.g. username or email@example.com') }}"
+                autocomplete="username"
+                required
+              />
+              <small class="error" id="usernameError"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="password">{{ tx('Mật khẩu', 'Password') }}</label>
+              <div class="password-wrap">
+                <!-- Jinja2/backend field giữ nguyên: name="password" -->
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="{{ tx('Nhập mật khẩu', 'Enter password') }}"
+                  autocomplete="current-password"
+                  required
+                />
+                <button type="button" class="toggle-pass" id="togglePassword">
+                  <i class="bi bi-eye-fill" id="eyeIcon"></i>
+                </button>
+              </div>
+              <small class="error" id="passwordError"></small>
+            </div>
+
+            <div class="auth-row">
+              <label class="remember">
+                <input type="checkbox" name="remember" />
+                <span>{{ tx('Ghi nhớ đăng nhập', 'Remember login') }}</span>
+              </label>
+              <a href="{{ url_for('account.forgot') }}" class="auth-link"
+                >{{ tx('Quên mật khẩu?', 'Forgot password?') }}</a
+              >
+            </div>
+
+            <button type="submit" class="btn-primary-auth">
+              {{ tx('Đăng nhập', 'Login') }}
+            </button>
+
+            <div class="auth-divider">
+              <span>{{ tx('hoặc tiếp tục với', 'or continue with') }}</span>
+            </div>
+
+            <a href="{{ url_for('login_google') }}" class="btn-google-auth">
+              <i class="bi bi-google"></i>
+              <span
+                >{{ tx('Đăng nhập bằng Google', 'Login with Google') }}</span
+              >
+            </a>
+          </form>
+
+          <p class="auth-foot">
+            {{ tx('Chưa có tài khoản?', "Don't have an account?") }}
+            <a href="{{ url_for('register.register') }}"
+              >{{ tx('Đăng ký ngay', 'Register now') }}</a
+            >
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        const toggleBtn = document.getElementById("togglePassword");
+        const passwordInput = document.getElementById("password");
+        const eyeIcon = document.getElementById("eyeIcon");
+        const form = document.getElementById("loginForm");
+        const usernameInput = document.getElementById("username");
+        const usernameError = document.getElementById("usernameError");
+        const passwordError = document.getElementById("passwordError");
+
+        if (toggleBtn) {
+          toggleBtn.addEventListener("click", function () {
+            const nextType =
+              passwordInput.getAttribute("type") === "password"
+                ? "text"
+                : "password";
+            passwordInput.setAttribute("type", nextType);
+            eyeIcon.className =
+              nextType === "password"
+                ? "bi bi-eye-fill"
+                : "bi bi-eye-slash-fill";
+          });
+        }
+
+        if (form) {
+          form.addEventListener("submit", function (e) {
+            let ok = true;
+            usernameError.textContent = "";
+            passwordError.textContent = "";
+
+            if ((usernameInput.value || "").trim().length < 3) {
+              usernameError.textContent =
+                "{{ tx('Tên đăng nhập/email cần ít nhất 3 ký tự.', 'Username/email must be at least 3 characters.') }}";
+              ok = false;
+            }
+
+            if ((passwordInput.value || "").length < 6) {
+              passwordError.textContent =
+                "{{ tx('Mật khẩu cần ít nhất 6 ký tự.', 'Password must be at least 6 characters.') }}";
+              ok = false;
+            }
+
+            if (!ok) e.preventDefault();
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

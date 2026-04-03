@@ -1,0 +1,14 @@
+{% extends 'base.html' %} {% block title %}{{ tx('Lỗi', 'Error') }} {{ code }}{%
+endblock %} {% block content %}
+<h1>{{ tx('Lỗi', 'Error') }} {{ code }}</h1>
+<p>{{ message }}</p>
+<p>
+  <a href="{{ url_for('home.index') }}"
+    >{{ tx('Quay lại trang chủ', 'Back to home') }}</a
+  >
+  |
+  <a href="{{ url_for('health.health') }}"
+    >{{ tx('Kiểm tra hệ thống', 'System health') }}</a
+  >
+</p>
+{% endblock %}

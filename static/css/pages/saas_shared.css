@@ -1,0 +1,225 @@
+:root,
+html[data-theme="light"] {
+  --bg: #fffaf4;
+  --surface: #fffefc;
+  --surface-soft: #fff5e9;
+  --text: #2f1f18;
+  --text-soft: #6f5a4b;
+  --brand: #c97a3d;
+  --brand-strong: #a55f2f;
+  --accent: #7ab6de;
+  --border: #f0dcc8;
+  --shadow: 0 10px 28px rgba(80, 45, 22, 0.08);
+}
+
+html[data-theme="dark"] {
+  --bg: #1e1713;
+  --surface: #2a211c;
+  --surface-soft: #322720;
+  --text: #f9ebdf;
+  --text-soft: #c9b3a2;
+  --brand: #f2a761;
+  --brand-strong: #e18f40;
+  --accent: #87b8d7;
+  --border: #4e3c2f;
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+body.app-shell {
+  font-family: "Inter", sans-serif;
+  background: radial-gradient(
+    circle at 12% 10%,
+    var(--surface-soft),
+    var(--bg)
+  );
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.app-navbar {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-brand {
+  font-weight: 800;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.app-brand:hover {
+  color: var(--brand-strong);
+}
+
+.brand-icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 10px;
+  background: linear-gradient(160deg, var(--brand), var(--accent));
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.app-nav-links .nav-link {
+  color: var(--text-soft);
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.45rem 0.8rem;
+}
+
+.app-nav-links .nav-link:hover,
+.app-nav-links .nav-link:focus {
+  color: var(--brand-strong);
+  background: var(--surface-soft);
+}
+
+.quota-chip {
+  background: var(--surface-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.btn-upgrade {
+  border-radius: 999px;
+  background: linear-gradient(130deg, var(--brand), var(--brand-strong));
+  color: #fff;
+  border: none;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+}
+
+.btn-upgrade:hover {
+  color: #fff;
+  opacity: 0.94;
+}
+
+.profile-btn {
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.btn-auth {
+  border-radius: 999px;
+  padding-inline: 1.1rem;
+  font-weight: 600;
+}
+
+.btn-auth-fill {
+  background: var(--brand);
+  color: #fff;
+}
+
+.btn-auth-fill:hover {
+  background: var(--brand-strong);
+  color: #fff;
+}
+
+.btn-auth-outline {
+  border: 1px solid var(--brand);
+  color: var(--brand-strong);
+}
+
+.toast-stack {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  z-index: 1100;
+  max-width: min(560px, 92vw);
+}
+
+.app-toast {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--brand);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 0.85rem 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--text);
+  font-weight: 600;
+  animation: toastSlideIn 0.22s ease;
+}
+
+.app-toast.success {
+  border-left-color: #22c55e;
+}
+
+.app-toast.warning {
+  border-left-color: #f59e0b;
+}
+
+.app-toast.error {
+  border-left-color: #ef4444;
+}
+
+.app-toast.info {
+  border-left-color: var(--accent);
+}
+
+.app-toast.is-hiding {
+  opacity: 0;
+  transform: translateX(24px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.toast-close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.app-footer {
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+}
+
+.app-footer p,
+.footer-links a {
+  color: var(--text-soft);
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--brand-strong);
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 991.98px) {
+  .quota-chip {
+    width: 100%;
+    border-radius: 12px;
+  }
+}

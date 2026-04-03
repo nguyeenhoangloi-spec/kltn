@@ -1,0 +1,261 @@
+{% extends 'base.html' %} {% block title %}{{ tx('Tải ảnh & Phân tích', 'Upload
+& Analyze') }} | DogBreed.AI{% endblock %} {% block extra_css %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/pages/upload.css') }}"
+/>
+{% endblock %} {% block content %}
+<section class="upload-hero">
+  <div>
+    <span class="kicker"
+      ><i class="bi bi-paw-fill me-1"></i> {{ tx('Nhận diện chó AI', 'AI dog
+      recognition') }}</span
+    >
+    <h1>
+      {{ tx('Tải ảnh để nhận diện giống chó', 'Upload an image to identify dog
+      breed') }}
+    </h1>
+    <p>
+      {{ tx('Kéo thả ảnh chó của bạn để AI phân tích và dự đoán giống với độ tin
+      cậy chi tiết.', 'Drag and drop your dog image for AI analysis with
+      detailed confidence.') }}
+    </p>
+  </div>
+</section>
+
+<section class="quota-panel">
+  {% if quota_info %}
+  <div class="quota-main">
+    <div class="quota-plan">
+      <span class="quota-label">{{ tx('Gói hiện tại', 'Current plan') }}</span>
+      <strong>{{ quota_info.plan|upper }}</strong>
+    </div>
+
+    <div class="quota-stats">
+      {% if quota_info.plan == 'free' %}
+      <div class="quota-stat">
+        <!-- Jinja2 giữ nguyên: {{ quota_info.remaining_free }} -->
+        <span class="value">{{ quota_info.remaining_free }}</span>
+        <span class="label"
+          >{{ tx('Lượt miễn phí còn lại', 'Free predictions left') }}</span
+        >
+      </div>
+      <div class="quota-stat">
+        <span class="value">{{ quota_info.ad_unlocks_remaining }}</span>
+        <span class="label"
+          >{{ tx('Lượt mở khóa từ quảng cáo', 'Ad unlocks remaining') }}</span
+        >
+      </div>
+      <div class="quota-stat">
+        <span class="value"
+          >{{ quota_info.ad_views_used }}/{{ quota_info.ad_views_limit }}</span
+        >
+        <span class="label">{{ tx('Quảng cáo đã xem', 'Ads watched') }}</span>
+      </div>
+      {% else %}
+      <div class="quota-stat quota-stat-wide">
+        <span class="value"
+          ><i class="bi bi-stars me-1"></i> {{ tx('Không giới hạn', 'Unlimited')
+          }}</span
+        >
+        <span class="label"
+          >{{ tx('Bạn đang dùng gói trả phí', 'You are on a paid plan') }}</span
+        >
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if quota_info.plan == 'free' and quota_info.remaining_free <= 0 %}
+  <div class="quota-warning mt-3">
+    <p class="mb-2">
+      {{ tx('Bạn đã hết lượt miễn phí. Xem quảng cáo để nhận thêm lượt.', 'You
+      have no free predictions left. Watch an ad to unlock more.') }}
+    </p>
+    <a href="{{ url_for('predict.watch_ad') }}" class="btn btn-watch-ad">
+      <i class="bi bi-camera-reels-fill me-2"></i>
+      {{ tx('Xem quảng cáo để thêm lượt', 'Watch ad to unlock') }}
+    </a>
+  </div>
+  {% endif %} {% else %}
+  <div class="quota-main">
+    <div class="quota-plan">
+      <span class="quota-label">{{ tx('Hạn mức', 'Quota') }}</span>
+      <strong>{{ tx('Đang tải thông tin', 'Loading info') }}</strong>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<section class="upload-grid">
+  <form
+    action="{{ url_for('predict.upload') }}"
+    method="post"
+    enctype="multipart/form-data"
+    class="upload-card"
+    id="uploadForm"
+  >
+    <div class="drop-zone" id="dropZone">
+      <input
+        type="file"
+        class="file-input"
+        name="image"
+        accept="image/png,image/jpeg,image/jpg"
+        required
+        id="imageInput"
+      />
+
+      <div class="drop-state" id="dropState">
+        <div class="drop-icon"><i class="bi bi-cloud-arrow-up-fill"></i></div>
+        <h3>{{ tx('Kéo & thả ảnh vào đây', 'Drag & drop image here') }}</h3>
+        <p>
+          {{ tx('hoặc bấm để chọn ảnh từ máy tính', 'or click to choose from
+          your computer') }}
+        </p>
+        <span class="btn btn-upload-select"
+          >{{ tx('Chọn ảnh', 'Choose image') }}</span
+        >
+        <small
+          >{{ tx('Hỗ trợ JPG, JPEG, PNG • Tối đa 10MB', 'Supports JPG, JPEG, PNG
+          • Max 10MB') }}</small
+        >
+      </div>
+
+      <div class="preview-state d-none" id="previewState">
+        <img
+          id="imagePreview"
+          class="preview-image"
+          alt="{{ tx('Xem trước ảnh tải lên', 'Upload preview') }}"
+        />
+        <div class="preview-actions">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            id="changeBtn"
+          >
+            <i class="bi bi-arrow-repeat me-1"></i>{{ tx('Đổi ảnh', 'Change
+            image') }}
+          </button>
+          <button type="submit" class="btn btn-analyze" id="analyzeBtn">
+            <i class="bi bi-search-heart me-1"></i>{{ tx('Phân tích ngay',
+            'Analyze now') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <aside class="benefits-card">
+    <h3>
+      <i class="bi bi-heart-pulse-fill me-2"></i>{{ tx('Trải nghiệm dự đoán',
+      'Prediction experience') }}
+    </h3>
+    <ul>
+      <li>
+        <i class="bi bi-check2-circle"></i> {{ tx('Nhận diện giống chó với độ
+        tin cậy %', 'Dog breed prediction with confidence %') }}
+      </li>
+      <li>
+        <i class="bi bi-check2-circle"></i> {{ tx('Hỗ trợ ảnh có bounding box
+        YOLO', 'Supports YOLO bounding-box images') }}
+      </li>
+      <li>
+        <i class="bi bi-check2-circle"></i> {{ tx('Lưu lịch sử dự đoán tự động',
+        'Auto-save prediction history') }}
+      </li>
+      <li>
+        <i class="bi bi-check2-circle"></i> {{ tx('Tối ưu cho cả
+        Mobile/Tablet/Desktop', 'Optimized for Mobile/Tablet/Desktop') }}
+      </li>
+    </ul>
+  </aside>
+</section>
+{% endblock %} {% block extra_js %}
+<script>
+  (function () {
+    const dropZone = document.getElementById("dropZone");
+    const imageInput = document.getElementById("imageInput");
+    const dropState = document.getElementById("dropState");
+    const previewState = document.getElementById("previewState");
+    const imagePreview = document.getElementById("imagePreview");
+    const changeBtn = document.getElementById("changeBtn");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const uploadForm = document.getElementById("uploadForm");
+
+    if (!dropZone || !imageInput) return;
+
+    ["dragenter", "dragover", "dragleave", "drop"].forEach((eventName) => {
+      dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+    });
+
+    ["dragenter", "dragover"].forEach((eventName) => {
+      dropZone.addEventListener(eventName, () => {
+        dropZone.classList.add("is-dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((eventName) => {
+      dropZone.addEventListener(eventName, () => {
+        dropZone.classList.remove("is-dragover");
+      });
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files.length > 0) {
+        imageInput.files = files;
+        showPreview(files[0]);
+      }
+    });
+
+    imageInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) showPreview(file);
+    });
+
+    if (changeBtn) {
+      changeBtn.addEventListener("click", () => {
+        imageInput.value = "";
+        imagePreview.src = "";
+        imageInput.style.pointerEvents = "auto";
+        dropState.classList.remove("d-none");
+        previewState.classList.add("d-none");
+      });
+    }
+
+    if (uploadForm) {
+      uploadForm.addEventListener("submit", () => {
+        if (analyzeBtn) {
+          analyzeBtn.disabled = true;
+          analyzeBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>{{ tx('Đang phân tích...', 'Analyzing...') }}`;
+        }
+      });
+    }
+
+    function showPreview(file) {
+      const validTypes = ["image/png", "image/jpeg", "image/jpg"];
+      const fileName = (file.name || "").toLowerCase();
+      const hasValidExt = /\.(png|jpe?g)$/.test(fileName);
+      const mimeOk = !file.type || validTypes.includes(file.type);
+      if (!(mimeOk && hasValidExt)) {
+        alert(
+          "{{ tx('Chỉ hỗ trợ ảnh JPG, JPEG hoặc PNG.', 'Only JPG, JPEG, or PNG images are supported.') }}",
+        );
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        imagePreview.src = e.target.result;
+        imageInput.style.pointerEvents = "none";
+        dropState.classList.add("d-none");
+        previewState.classList.remove("d-none");
+      };
+      reader.readAsDataURL(file);
+    }
+  })();
+</script>
+{% endblock %}

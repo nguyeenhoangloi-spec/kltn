@@ -1,0 +1,239 @@
+:root {
+  --dash-gap-top: 1.05rem;
+  --dash-gap-inner: 0.82rem;
+}
+
+.dash-hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 1.2rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: var(--dash-gap-top);
+}
+
+.dash-hero .kicker {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--brand-strong);
+  border-radius: 999px;
+  padding: 0.3rem 0.78rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.dash-hero h1 {
+  margin: 0.7rem 0 0.45rem;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 800;
+}
+
+.dash-hero p {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.hero-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.btn-primary-action,
+.btn-secondary-action {
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.btn-primary-action {
+  background: linear-gradient(130deg, var(--brand), var(--brand-strong));
+  color: #fff;
+}
+
+.btn-primary-action:hover {
+  color: #fff;
+  opacity: 0.94;
+}
+
+.btn-secondary-action {
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(180px, 1fr));
+  gap: var(--dash-gap-inner);
+  margin-bottom: var(--dash-gap-inner);
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: var(--dash-gap-inner);
+  box-shadow: var(--shadow);
+}
+
+.stat-card .label {
+  color: var(--text-soft);
+  font-size: 0.84rem;
+}
+
+.stat-card .value {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 1.36rem;
+  font-weight: 800;
+}
+
+.stat-card .value a {
+  color: var(--brand-strong);
+  text-decoration: none;
+}
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: var(--dash-gap-inner);
+}
+
+.dash-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 1rem;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.8rem;
+}
+
+.card-head h2,
+.quick-card h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.quick-card h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.62rem;
+}
+
+.card-head a {
+  color: var(--brand-strong);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.recent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.recent-item {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface-soft);
+}
+
+.thumb-wrap img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  display: block;
+}
+
+.recent-meta {
+  padding: 0.55rem 0.62rem 0.68rem;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.recent-meta strong {
+  font-size: 0.95rem;
+}
+
+.recent-meta span {
+  color: var(--brand-strong);
+  font-weight: 700;
+  font-size: 0.87rem;
+}
+
+.recent-meta small {
+  color: var(--text-soft);
+  font-size: 0.78rem;
+}
+
+.quick-links {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.quick-links a {
+  text-decoration: none;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--text);
+  padding: 0.65rem 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 500;
+}
+
+.quick-links a:hover {
+  border-color: var(--accent);
+}
+
+.empty-state {
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  text-align: center;
+  padding: 1rem;
+}
+
+.empty-state i {
+  font-size: 1.7rem;
+  color: var(--brand-strong);
+}
+
+.empty-state p {
+  color: var(--text-soft);
+}
+
+@media (max-width: 991.98px) {
+  .dash-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dash-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .dash-stats,
+  .recent-grid {
+    grid-template-columns: 1fr;
+  }
+}

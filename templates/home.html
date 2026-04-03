@@ -1,0 +1,440 @@
+{% extends 'base.html' %} {% block title %}{{ tx('Trang chủ - Nhận diện giống
+chó AI', 'Home - AI Dog Breed Recognition') }}{% endblock %} {% block extra_css
+%}
+<link
+  href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@500;600;700;800&display=swap"
+  rel="stylesheet"
+/>
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/pages/home.css') }}"
+/>
+{% endblock %} {% block content %}
+<div class="home-pro">
+  <section class="hero-shell">
+    <div class="hero-copy reveal-up">
+      <span class="hero-tag">
+        <i class="bi bi-stars me-1"></i>{{ tx('Nền tảng nhận diện giống chó bằng
+        AI', 'AI dog breed recognition platform') }}
+      </span>
+
+      <h1>
+        {{ tx('Nhận diện giống chó theo đặc trưng hình thái, nhanh và trực
+        quan', 'Recognize dog breeds from morphology with fast, visual AI
+        results') }}
+      </h1>
+
+      <p>
+        {{ tx('Không chỉ trả về tên giống: hệ thống hiển thị confidence, mức
+        tương đồng và các tín hiệu nhận diện quan trọng để bạn ra quyết định
+        chắc chắn hơn.', 'Not just a breed name: the system shows confidence,
+        similarity, and key recognition signals for more confident decisions.')
+        }}
+      </p>
+
+      <div class="hero-actions">
+        <a
+          href="{{ url_for('predict.upload_page') }}"
+          class="btn btn-home-primary"
+        >
+          <i class="bi bi-cloud-arrow-up-fill me-1"></i>{{ tx('Tải ảnh và phân
+          tích', 'Upload and analyze') }}
+        </a>
+        <a
+          href="{{ url_for('dashboard.dashboard') }}"
+          class="btn btn-home-secondary"
+        >
+          <i class="bi bi-grid-1x2-fill me-1"></i>{{ tx('Xem dashboard', 'View
+          dashboard') }}
+        </a>
+      </div>
+
+      <div class="hero-metrics">
+        <article class="metric-pill">
+          <strong>120+</strong>
+          <span>{{ tx('giống chó đã huấn luyện', 'trained breeds') }}</span>
+        </article>
+        <article class="metric-pill">
+          <strong>95%+</strong>
+          <span>{{ tx('độ chính xác trung bình', 'average accuracy') }}</span>
+        </article>
+        <article class="metric-pill">
+          <strong>&lt;1s</strong>
+          <span>{{ tx('thời gian phản hồi', 'response time') }}</span>
+        </article>
+      </div>
+
+      <div
+        class="hero-intel-board"
+        aria-label="{{ tx('Bảng đánh giá chất lượng ảnh đầu vào', 'Input image quality board') }}"
+      >
+        <div class="intel-head">
+          <h3>
+            {{ tx('Bảng chất lượng ảnh đầu vào', 'Input Quality Board') }}
+          </h3>
+          <span class="intel-live"
+            ><i class="bi bi-record-circle-fill"></i>{{ tx('Đang phân tích',
+            'Live analysis') }}</span
+          >
+        </div>
+
+        <div class="intel-grid">
+          <article class="intel-item">
+            <span>{{ tx('Độ rõ chủ thể', 'Subject clarity') }}</span>
+            <strong>94%</strong>
+          </article>
+          <article class="intel-item">
+            <span>{{ tx('Ánh sáng phù hợp', 'Lighting suitability') }}</span>
+            <strong>91%</strong>
+          </article>
+          <article class="intel-item">
+            <span>{{ tx('Độ che khuất thấp', 'Low occlusion') }}</span>
+            <strong>89%</strong>
+          </article>
+          <article class="intel-item">
+            <span
+              >{{ tx('Khả năng phân biệt giống', 'Breed separability') }}</span
+            >
+            <strong>93%</strong>
+          </article>
+        </div>
+
+        <div class="intel-tips">
+          <span
+            ><i class="bi bi-check2-circle"></i>{{ tx('Giữ khuôn mặt/chân trong
+            khung hình', 'Keep face/legs in frame') }}</span
+          >
+          <span
+            ><i class="bi bi-sun"></i>{{ tx('Ưu tiên ánh sáng tự nhiên', 'Prefer
+            natural lighting') }}</span
+          >
+          <span
+            ><i class="bi bi-camera"></i>{{ tx('Tránh ảnh rung hoặc mờ', 'Avoid
+            shaky or blurry photos') }}</span
+          >
+        </div>
+      </div>
+    </div>
+
+    <aside
+      class="hero-lab reveal-up delay-1"
+      aria-label="{{ tx('Bảng kết quả mẫu', 'Sample result board') }}"
+    >
+      <div class="lab-top">
+        <p>
+          {{ tx('Ảnh thật + kết quả phân tích', 'Real photos + analysis
+          results') }}
+        </p>
+        <span
+          ><i class="bi bi-cpu-fill me-1"></i>{{ tx('Bộ máy DogBreed.AI',
+          'DogBreed.AI Engine') }}</span
+        >
+      </div>
+
+      <div
+        class="hero-gallery"
+        aria-label="{{ tx('Ảnh chó minh họa thực tế', 'Real dog photo cards') }}"
+      >
+        <article class="dog-card dog-card-featured dog-tone-golden">
+          <span class="dog-confidence">
+            <i class="bi bi-check-circle-fill"></i>
+            {{ tx('Độ khớp 96.4%', '96.4% match') }}
+          </span>
+          <img
+            src="{{ url_for('static', filename='images/home/golden-retriever.jpg') }}"
+            alt="{{ tx('Ảnh mẫu Golden Retriever', 'Golden Retriever sample photo') }}"
+            loading="eager"
+          />
+          <div class="dog-meta">
+            <strong>{{ tx('Retriever vàng', 'Golden Retriever') }}</strong>
+            <span class="dog-meta-local"
+              >{{ tx('Tên quốc tế: Golden Retriever', 'International name:
+              Golden Retriever') }}</span
+            >
+            <span class="dog-rank-note"
+              >{{ tx('Top-1 dự đoán', 'Top-1 prediction') }}</span
+            >
+          </div>
+        </article>
+
+        <article class="dog-card dog-card-side dog-tone-beagle">
+          <span class="dog-confidence">
+            <i class="bi bi-check-circle-fill"></i>
+            {{ tx('Độ khớp 91.2%', '91.2% match') }}
+          </span>
+          <img
+            src="{{ url_for('static', filename='images/home/beagle.jpg') }}"
+            alt="{{ tx('Ảnh mẫu Beagle', 'Beagle sample photo') }}"
+            loading="lazy"
+          />
+          <div class="dog-meta">
+            <strong>{{ tx('Chó săn Beagle', 'Beagle') }}</strong>
+            <span class="dog-meta-local"
+              >{{ tx('Tên quốc tế: Beagle', 'International name: Beagle')
+              }}</span
+            >
+            <span class="dog-rank-note"
+              >{{ tx('Top-2 dự đoán', 'Top-2 prediction') }}</span
+            >
+          </div>
+        </article>
+
+        <article class="dog-card dog-card-side dog-tone-labrador">
+          <span class="dog-confidence">
+            <i class="bi bi-check-circle-fill"></i>
+            {{ tx('Độ khớp 89.7%', '89.7% match') }}
+          </span>
+          <img
+            src="{{ url_for('static', filename='images/home/labrador-retriever.jpg') }}"
+            alt="{{ tx('Ảnh mẫu Labrador Retriever', 'Labrador Retriever sample photo') }}"
+            loading="lazy"
+          />
+          <div class="dog-meta">
+            <strong
+              >{{ tx('Retriever Labrador', 'Labrador Retriever') }}</strong
+            >
+            <span class="dog-meta-local"
+              >{{ tx('Tên quốc tế: Labrador Retriever', 'International name:
+              Labrador Retriever') }}</span
+            >
+            <span class="dog-rank-note"
+              >{{ tx('Top-3 dự đoán', 'Top-3 prediction') }}</span
+            >
+          </div>
+        </article>
+      </div>
+
+      <div class="lab-scan">
+        <div class="scan-title">
+          <i class="bi bi-bounding-box-circles"></i>
+          <span
+            >{{ tx('Các đặc trưng được nhận diện', 'Detected visual cues')
+            }}</span
+          >
+        </div>
+        <div class="scan-tags">
+          <span>{{ tx('Dáng tai', 'Ear shape') }}</span>
+          <span>{{ tx('Tỉ lệ mõm', 'Muzzle ratio') }}</span>
+          <span>{{ tx('Màu lông', 'Coat color') }}</span>
+          <span>{{ tx('Texture lông', 'Coat texture') }}</span>
+        </div>
+      </div>
+
+      <div class="lab-results">
+        <article class="rank-item high">
+          <div class="rank-head">
+            <span>{{ tx('Retriever vàng', 'Golden Retriever') }}</span>
+            <strong>96.4%</strong>
+          </div>
+          <div class="rank-bar"><span style="width: 96%"></span></div>
+        </article>
+
+        <article class="rank-item">
+          <div class="rank-head">
+            <span>{{ tx('Chó săn Beagle', 'Beagle') }}</span>
+            <strong>91.2%</strong>
+          </div>
+          <div class="rank-bar"><span style="width: 91%"></span></div>
+        </article>
+
+        <article class="rank-item">
+          <div class="rank-head">
+            <span>{{ tx('Retriever Labrador', 'Labrador Retriever') }}</span>
+            <strong>89.7%</strong>
+          </div>
+          <div class="rank-bar"><span style="width: 90%"></span></div>
+        </article>
+      </div>
+    </aside>
+  </section>
+
+  <section class="section-card reveal-up delay-1">
+    <div class="section-head">
+      <h2>
+        {{ tx('AI đang đọc gì từ ảnh chó?', 'What does AI read from a dog
+        image?') }}
+      </h2>
+      <p>
+        {{ tx('Thiết kế giao diện xoay quanh các tín hiệu nhận diện thực tế thay
+        vì chỉ một con số.', 'The interface focuses on real recognition signals
+        instead of just one score.') }}
+      </p>
+    </div>
+
+    <div class="signal-grid">
+      <article class="signal-card">
+        <span class="signal-icon"><i class="bi bi-eye-fill"></i></span>
+        <h3>{{ tx('Đặc điểm vùng đầu', 'Head-region cues') }}</h3>
+        <p>
+          {{ tx('Phân tích tai, mắt, sống mũi và độ dài mõm để tách nhóm giống
+          gần nhau.', 'Analyzes ears, eyes, nose bridge, and muzzle length to
+          separate similar breeds.') }}
+        </p>
+      </article>
+
+      <article class="signal-card">
+        <span class="signal-icon"><i class="bi bi-palette-fill"></i></span>
+        <h3>{{ tx('Màu và hoa văn lông', 'Coat color and pattern') }}</h3>
+        <p>
+          {{ tx('So khớp tông màu, mảng loang và vùng chuyển sắc để tăng độ phân
+          biệt.', 'Matches color tone, patching, and transitions to improve
+          discrimination.') }}
+        </p>
+      </article>
+
+      <article class="signal-card">
+        <span class="signal-icon"
+          ><i class="bi bi-arrows-angle-expand"></i
+        ></span>
+        <h3>{{ tx('Tỉ lệ cơ thể', 'Body proportions') }}</h3>
+        <p>
+          {{ tx('Đối chiếu chiều cao vai, dáng thân và độ dài chân theo profile
+          giống.', 'Compares shoulder height, body stance, and leg length
+          against breed profiles.') }}
+        </p>
+      </article>
+
+      <article class="signal-card">
+        <span class="signal-icon"
+          ><i class="bi bi-clipboard2-data-fill"></i
+        ></span>
+        <h3>{{ tx('Confidence có giải thích', 'Explainable confidence') }}</h3>
+        <p>
+          {{ tx('Hiển thị top dự đoán kèm độ chắc chắn để bạn quyết định nhanh
+          và đúng.', 'Shows top predictions with certainty levels for faster,
+          safer decisions.') }}
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-card reveal-up delay-2">
+    <div class="section-head">
+      <h2>
+        {{ tx('Quy trình nhận diện chuyên nghiệp', 'Professional recognition
+        workflow') }}
+      </h2>
+      <p>
+        {{ tx('Tối ưu cho thao tác thực tế: nhanh, có thể lặp lại và dễ kiểm
+        soát chất lượng.', 'Optimized for real usage: fast, repeatable, and
+        quality-controlled.') }}
+      </p>
+    </div>
+
+    <div class="workflow-grid">
+      <article class="workflow-step">
+        <span class="step-index">01</span>
+        <h3>{{ tx('Tải ảnh chuẩn', 'Upload a clean image') }}</h3>
+        <p>
+          {{ tx('Ảnh rõ chủ thể, đủ sáng, hạn chế vật cản để tăng chất lượng
+          nhận diện.', 'Use a clear, well-lit subject with minimal occlusion for
+          stronger recognition.') }}
+        </p>
+      </article>
+
+      <article class="workflow-step">
+        <span class="step-index">02</span>
+        <h3>
+          {{ tx('AI trích xuất đặc trưng', 'AI extracts visual traits') }}
+        </h3>
+        <p>
+          {{ tx('Model tạo vector đặc trưng và đối chiếu với thư viện giống đã
+          huấn luyện.', 'The model creates feature embeddings and matches them
+          against trained breed profiles.') }}
+        </p>
+      </article>
+
+      <article class="workflow-step">
+        <span class="step-index">03</span>
+        <h3>
+          {{ tx('Trả kết quả có ngữ cảnh', 'Return contextual results') }}
+        </h3>
+        <p>
+          {{ tx('Nhận top kết quả, confidence và lưu lịch sử để so sánh các lần
+          phân tích.', 'Get top results, confidence, and saved history for
+          comparison over time.') }}
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-card reveal-up delay-2">
+    <div class="section-head">
+      <h2>
+        {{ tx('Dành cho nhiều ngữ cảnh sử dụng', 'Built for multiple usage
+        contexts') }}
+      </h2>
+      <p>
+        {{ tx('Từ người nuôi cá nhân đến đội vận hành dịch vụ thú cưng.', 'From
+        individual owners to pet service operation teams.') }}
+      </p>
+    </div>
+
+    <div class="persona-grid">
+      <article class="persona-card">
+        <h3>
+          <i class="bi bi-person-heart me-2"></i>{{ tx('Người nuôi thú cưng',
+          'Pet owners') }}
+        </h3>
+        <p>
+          {{ tx('Kiểm tra nhanh giống chó từ ảnh thường ngày để theo dõi và chăm
+          sóc phù hợp.', 'Quickly identify breeds from daily photos for better
+          tracking and care.') }}
+        </p>
+      </article>
+
+      <article class="persona-card">
+        <h3>
+          <i class="bi bi-shop me-2"></i>{{ tx('Phòng khám/Shop thú cưng',
+          'Clinics/Pet shops') }}
+        </h3>
+        <p>
+          {{ tx('Hỗ trợ tư vấn dịch vụ bằng kết quả có độ tin cậy và lịch sử rõ
+          ràng.', 'Support service consultation with confidence-backed results
+          and traceable history.') }}
+        </p>
+      </article>
+
+      <article class="persona-card">
+        <h3>
+          <i class="bi bi-diagram-3-fill me-2"></i>{{ tx('Đội vận hành sản
+          phẩm', 'Product operations teams') }}
+        </h3>
+        <p>
+          {{ tx('Theo dõi hành vi sử dụng, tối ưu trải nghiệm và nâng cấp gói
+          linh hoạt.', 'Track usage behavior, optimize UX, and scale plans with
+          demand.') }}
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="cta-band reveal-up delay-3">
+    <div>
+      <h2>
+        {{ tx('Sẵn sàng nâng cấp trải nghiệm nhận diện giống chó?', 'Ready to
+        upgrade your dog-breed recognition experience?') }}
+      </h2>
+      <p>
+        {{ tx('Bắt đầu miễn phí, sau đó mở rộng theo lượng ảnh và nhu cầu vận
+        hành của bạn.', 'Start free, then scale based on your image volume and
+        operations.') }}
+      </p>
+    </div>
+
+    <div class="cta-actions">
+      <a href="{{ url_for('login.login') }}" class="btn btn-home-primary"
+        >{{ tx('Đăng nhập', 'Login') }}</a
+      >
+      <a
+        href="{{ url_for('register.register') }}"
+        class="btn btn-home-secondary"
+        >{{ tx('Đăng ký', 'Register') }}</a
+      >
+      <a href="{{ url_for('predict.upgrade') }}" class="btn btn-home-secondary"
+        >{{ tx('Xem bảng giá', 'View pricing') }}</a
+      >
+    </div>
+  </section>
+</div>
+{% endblock %}

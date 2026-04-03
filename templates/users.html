@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tx('Quản trị Người dùng', 'Admin Users') }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/users.css') }}" />
+{% endblock %}
+
+{% block content %}
+<section class="admin-shell">
+  <aside class="admin-sidebar">
+    <h3>{{ tx('Quản trị', 'Admin') }}</h3>
+    <a class="active" href="{{ url_for('users.list_users') }}"><i class="bi bi-people-fill"></i> {{ tx('Người dùng', 'Users') }}</a>
+    <a href="{{ url_for('users.confirmations_list') }}"><i class="bi bi-receipt-cutoff"></i> {{ tx('Duyệt thanh toán', 'Payment approvals') }}</a>
+    <a href="{{ url_for('dashboard.dashboard') }}"><i class="bi bi-speedometer2"></i> {{ tx('Bảng điều khiển', 'Dashboard') }}</a>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-head">
+      <div>
+        <h1>{{ tx('Danh sách người dùng', 'User list') }}</h1>
+        <p>{{ tx('Quản lý trạng thái tài khoản, gói dịch vụ và quyền truy cập.', 'Manage account status, plans, and access permissions.') }}</p>
+      </div>
+      <a href="{{ url_for('users.confirmations_list') }}" class="btn btn-admin-primary">{{ tx('Duyệt thanh toán', 'Payment approvals') }}</a>
+    </div>
+
+    <div class="admin-filter-row">
+      <input id="usersSearch" type="text" placeholder="{{ tx('Tìm username/email/họ tên...', 'Search username/email/full name...') }}" autocomplete="off" />
+      <select id="roleFilter" aria-label="{{ tx('Lọc vai trò', 'Filter role') }}">
+        <option value="">{{ tx('Tất cả vai trò', 'All roles') }}</option>
+        <option value="admin">{{ tx('Quản trị', 'Admin') }}</option>
+        <option value="user">{{ tx('Người dùng', 'User') }}</option>
+      </select>
+      <select id="statusFilter" aria-label="{{ tx('Lọc trạng thái', 'Filter status') }}">
+        <option value="">{{ tx('Tất cả trạng thái', 'All statuses') }}</option>
+        <option value="active">{{ tx('Hoạt động', 'Active') }}</option>
+        <option value="locked">{{ tx('Đã khóa', 'Locked') }}</option>
+      </select>
+      <button type="button" class="btn btn-admin-outline" id="clearFilters">{{ tx('Xoá lọc', 'Clear filters') }}</button>
+    </div>
+
+    <div class="admin-kpis" aria-label="{{ tx('Thống kê nhanh', 'Quick stats') }}">
+      <article><strong id="statTotal">0</strong><span>{{ tx('Tổng', 'Total') }}</span></article>
+      <article><strong id="statAdmins">0</strong><span>{{ tx('Quản trị', 'Admins') }}</span></article>
+      <article><strong id="statActive">0</strong><span>{{ tx('Hoạt động', 'Active') }}</span></article>
+      <article><strong id="statLocked">0</strong><span>{{ tx('Đã khóa', 'Locked') }}</span></article>
+    </div>
+
+    {% if users %}
+    <div class="admin-table-wrap">
+      <table class="admin-table" id="usersTable">
+        <thead>
+          <tr>
+            <th>Người dùng</th>
+            <th>{{ tx('Vai trò', 'Role') }}</th>
+            <th>{{ tx('Gói', 'Plan') }}</th>
+            <th>{{ tx('Trạng thái', 'Status') }}</th>
+            <th>{{ tx('Ngày tạo', 'Created at') }}</th>
+            <th>{{ tx('Cấp gói', 'Set plan') }}</th>
+            <th>{{ tx('Thao tác', 'Actions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr data-user-id="{{ u.id }}" data-role="{{ (u.role or 'user')|lower }}" data-active="{{ '1' if u.is_active else '0' }}">
+            <td>
+              <div class="user-cell">
+                <div class="avatar">{{ (u.username or '?')[:1]|upper }}</div>
+                <div>
+                  <strong><a href="{{ url_for('users.user_detail_page', user_id=u.id) }}">{{ u.username }}</a></strong>
+                  <div class="muted">{{ u.email or '-' }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="badge role {{ 'admin' if (u.role or 'user') == 'admin' else 'user' }}">{{ (u.role or 'user')|upper }}</span>
+            </td>
+            <td>
+              <span class="badge plan {{ (u.plan or 'free')|lower }}">{{ (u.plan or 'free')|upper }}</span>
+            </td>
+            <td>
+              <span class="badge status {{ 'active' if u.is_active else 'locked' }}">{{ tx('Hoạt động', 'Active') if u.is_active else tx('Đã khóa', 'Locked') }}</span>
+            </td>
+            <td>{{ u.created_at.strftime('%d/%m/%Y %H:%M') if u.created_at else '' }}</td>
+            <td>
+              <form class="set-plan-form" method="POST" action="{{ url_for('users.set_user_plan') }}" data-username="{{ u.username }}" data-userid="{{ u.id }}">
+                <input type="hidden" name="user_id" value="{{ u.id }}" />
+                <select name="plan" class="plan-select" aria-label="{{ tx('Cấp gói', 'Set plan') }}">
+                  <option value="free" {{ 'selected' if (u.plan or 'free') == 'free' else '' }}>FREE</option>
+                  <option value="basic" {{ 'selected' if (u.plan or '') == 'basic' else '' }}>BASIC</option>
+                  <option value="pro" {{ 'selected' if (u.plan or '') == 'pro' else '' }}>PRO</option>
+                  <option value="enterprise" {{ 'selected' if (u.plan or '') == 'enterprise' else '' }}>ENTERPRISE</option>
+                </select>
+                <button type="submit" class="btn btn-mini">{{ tx('Lưu', 'Save') }}</button>
+              </form>
+            </td>
+            <td>
+              <div class="action-group">
+                <a class="btn btn-mini" href="{{ url_for('users.user_detail_page', user_id=u.id) }}">{{ tx('Chi tiết', 'Details') }}</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="admin-empty">{{ tx('Chưa có dữ liệu người dùng.', 'No user data yet.') }}</div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="modal-overlay" id="confirmModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">{{ tx('Xác nhận thao tác', 'Confirm action') }}</h3>
+    <p id="modalText">{{ tx('Bạn có chắc muốn thực hiện hành động này?', 'Are you sure you want to perform this action?') }}</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-admin-outline" id="modalCancel">{{ tx('Huỷ', 'Cancel') }}</button>
+      <button type="button" class="btn btn-admin-primary" id="modalOk">{{ tx('Xác nhận', 'Confirm') }}</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const table = document.getElementById('usersTable');
+    const searchEl = document.getElementById('usersSearch');
+    const roleEl = document.getElementById('roleFilter');
+    const statusEl = document.getElementById('statusFilter');
+    const clearBtn = document.getElementById('clearFilters');
+
+    const statTotal = document.getElementById('statTotal');
+    const statAdmins = document.getElementById('statAdmins');
+    const statActive = document.getElementById('statActive');
+    const statLocked = document.getElementById('statLocked');
+
+    const modal = document.getElementById('confirmModal');
+    const modalText = document.getElementById('modalText');
+    const modalCancel = document.getElementById('modalCancel');
+    const modalOk = document.getElementById('modalOk');
+
+    let modalResolver = null;
+
+    function openModal({ text }) {
+      modalText.textContent = text || "{{ tx('Bạn có chắc?', 'Are you sure?') }}";
+      modal.classList.add('show');
+      modal.setAttribute('aria-hidden', 'false');
+      return new Promise((resolve) => {
+        modalResolver = resolve;
+      });
+    }
+
+    function closeModal(payload) {
+      modal.classList.remove('show');
+      modal.setAttribute('aria-hidden', 'true');
+      if (modalResolver) modalResolver(payload);
+      modalResolver = null;
+    }
+
+    modalCancel.addEventListener('click', () => closeModal({ ok: false }));
+    modalOk.addEventListener('click', () => closeModal({ ok: true }));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal({ ok: false });
+    });
+
+    function rows() {
+      if (!table) return [];
+      return Array.from(table.querySelectorAll('tbody tr'));
+    }
+
+    function updateStats() {
+      const all = rows();
+      statTotal.textContent = all.length;
+      statAdmins.textContent = all.filter((r) => (r.dataset.role || '').toLowerCase() === 'admin').length;
+      statActive.textContent = all.filter((r) => r.dataset.active === '1').length;
+      statLocked.textContent = all.filter((r) => r.dataset.active === '0').length;
+    }
+
+    function applyFilters() {
+      const q = (searchEl?.value || '').trim().toLowerCase();
+      const role = (roleEl?.value || '').trim().toLowerCase();
+      const status = (statusEl?.value || '').trim().toLowerCase();
+
+      rows().forEach((row) => {
+        const hay = row.innerText.toLowerCase();
+        const isActive = row.dataset.active === '1';
+        const okQ = !q || hay.includes(q);
+        const okRole = !role || (row.dataset.role || '').toLowerCase() === role;
+        const okStatus = !status || (status === 'active' && isActive) || (status === 'locked' && !isActive);
+        row.style.display = okQ && okRole && okStatus ? '' : 'none';
+      });
+    }
+
+    if (searchEl) searchEl.addEventListener('input', applyFilters);
+    if (roleEl) roleEl.addEventListener('change', applyFilters);
+    if (statusEl) statusEl.addEventListener('change', applyFilters);
+    if (clearBtn) clearBtn.addEventListener('click', () => {
+      searchEl.value = '';
+      roleEl.value = '';
+      statusEl.value = '';
+      applyFilters();
+    });
+
+    document.querySelectorAll('.set-plan-form').forEach((form) => {
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const username = this.dataset.username || 'user';
+        const plan = this.querySelector('select[name="plan"]')?.value || 'free';
+        const answer = await openModal({ text: `{{ tx('Cấp gói', 'Set plan') }} ${plan.toUpperCase()} {{ tx('cho', 'for') }} ${username}?` });
+        if (answer.ok) this.submit();
+      });
+    });
+
+    updateStats();
+    applyFilters();
+  })();
+</script>
+{% endblock %}

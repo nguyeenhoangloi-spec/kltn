@@ -1,0 +1,284 @@
+{% extends 'base.html' %} {% block title %}{{ tx('Kết quả dự đoán', 'Prediction
+result') }} | DogBreed.AI{% endblock %} {% block extra_css %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/pages/predict.css') }}"
+/>
+{% endblock %} {% block content %}
+<section class="predict-header">
+  <div>
+    <span class="kicker"
+      ><i class="bi bi-clipboard2-pulse-fill me-1"></i> {{ tx('Báo cáo dự đoán',
+      'Prediction report') }}</span
+    >
+    <h1>
+      {{ tx('Kết quả nhận diện giống chó', 'Dog breed prediction result') }}
+    </h1>
+    <p>
+      {{ tx('Ảnh đã được phân tích thành công, dưới đây là kết quả chi tiết từ
+      AI.', 'The image was analyzed successfully. Here are the detailed AI
+      results.') }}
+    </p>
+  </div>
+</section>
+
+<section class="predict-grid">
+  <article class="predict-card image-card">
+    <h2>
+      <i class="bi bi-image me-2"></i>{{ tx('Ảnh đã phân tích', 'Analyzed
+      image') }}
+    </h2>
+    <!-- Jinja2 giữ nguyên: {{ image_path }} -->
+    <img
+      src="/{{ image_path }}"
+      alt="{{ tx('Ảnh đã tải lên', 'Uploaded image') }}"
+      class="result-image"
+    />
+  </article>
+
+  <article class="predict-card result-card">
+    <h2>
+      <i class="bi bi-paw-fill me-2"></i>{{ tx('Kết quả chính', 'Primary
+      result') }}
+    </h2>
+
+    {% if result.note %}
+    <div class="alert-note">
+      <i class="bi bi-info-circle-fill"></i>
+      <span>{{ result.note }}</span>
+    </div>
+    {% endif %}
+
+    <div class="primary-breed">
+      <div class="breed-name-wrap">
+        <span class="label"
+          >{% if result.parts_info and result.parts_info.decision and
+          result.parts_info.decision.is_hybrid_candidate %}{{ tx('Kết quả nghi
+          lai', 'Suspected hybrid result') }}{% elif result.parts_info and
+          result.parts_info.acceptance and result.parts_info.acceptance.level ==
+          'reference' %}{{ tx('Giống tham khảo', 'Reference breed') }}{% else
+          %}{{ tx('Giống dự đoán', 'Predicted breed') }}{% endif %}</span
+        >
+        <!-- Jinja2 giữ nguyên: {{ result.breed }} -->
+        <strong class="breed-name"
+          >{{ result.breed if result.breed else tx('Chưa xác định', 'Unknown')
+          }}</strong
+        >
+      </div>
+
+      {% if result.breed_conf is defined and result.breed_conf is not none %}
+      <div class="confidence-box">
+        <div class="confidence-head">
+          <span>{{ tx('Độ tin cậy', 'Confidence') }}</span>
+          <strong>{{ '%.1f'|format(result.breed_conf * 100) }}%</strong>
+        </div>
+        <div class="confidence-track">
+          <div
+            class="confidence-fill"
+            data-width="{{ (result.breed_conf * 100)|int }}"
+          ></div>
+        </div>
+        {% if result.parts_info and result.parts_info.acceptance %}
+        <p class="decision-reason mb-0 mt-2">
+          {% if result.parts_info.acceptance.accepted %} {{ tx('Mức tin cậy đủ
+          để kết luận giống.', 'Confidence is sufficient to conclude breed.') }}
+          {% endif %}
+        </p>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    {% if result.parts_info and (result.parts_info.top5 or
+    result.parts_info.similarity_top3) %} {% set top3_mode = 'softmax' %} {% if
+    result.parts_info.display and result.parts_info.display.top3_mode %} {% set
+    top3_mode = result.parts_info.display.top3_mode %} {% endif %}
+    <div class="top5-block">
+      <h3>
+        {% if top3_mode == 'similarity' %}
+        <i class="bi bi-diagram-3-fill me-2"></i>{{ tx('Top 3 tương đồng hình
+        thái (similarity)', 'Top 3 morphology similarity') }} {% else %}
+        <i class="bi bi-bar-chart-fill me-2"></i>{{ tx('Top 3 xác suất softmax',
+        'Top 3 softmax probabilities') }} {% endif %}
+      </h3>
+      {% if top3_mode == 'similarity' %} {% for item in
+      result.parts_info.similarity_top3[:3] %} {% set sim_score = item.score or
+      0 %} {% set sim_score_clamped = 0 if sim_score < 0 else (1 if sim_score >
+      1 else sim_score) %}
+      <div class="top5-item">
+        <div class="top5-head">
+          <span>#{{ loop.index }} {{ item.breed }}</span>
+          <strong>{{ '%.1f'|format(sim_score_clamped * 100) }}%</strong>
+        </div>
+        <div class="top5-track">
+          <div
+            class="top5-fill"
+            data-width="{{ ((sim_score_clamped * 100)|int) }}"
+          ></div>
+        </div>
+      </div>
+      {% endfor %} {% else %} {% for item in result.parts_info.top5[:3] %}
+      <div class="top5-item">
+        <div class="top5-head">
+          <span>#{{ loop.index }} {{ item.breed }}</span>
+          <strong>{{ '%.1f'|format((item.score or 0) * 100) }}%</strong>
+        </div>
+        <div class="top5-track">
+          <div
+            class="top5-fill"
+            data-width="{{ (((item.score or 0) * 100)|int) }}"
+          ></div>
+        </div>
+      </div>
+      {% endfor %} {% endif %} {% if result.parts_info.display and
+      result.parts_info.display.top3_note %}
+      <p class="decision-reason mb-0 mt-2">
+        {{ result.parts_info.display.top3_note }}
+      </p>
+      {% endif %}
+    </div>
+    {% endif %} {% if result.parts_info and result.parts_info.decision %}
+
+    <div class="decision-block">
+      <h3>
+        <i class="bi bi-cpu-fill me-2"></i>{{ tx('Giải thích mô hình', 'Model
+        explanation') }}
+      </h3>
+      <div class="decision-metrics">
+        <span
+          class="decision-pill {% if result.parts_info.decision.is_hybrid_candidate %}hybrid{% elif result.parts_info.acceptance and not result.parts_info.acceptance.accepted %}uncertain{% else %}pure{% endif %}"
+        >
+          {% if result.parts_info.decision.is_hybrid_candidate %}{{ tx('Ứng viên
+          nghi lai', 'Suspected hybrid candidate') }}{% elif
+          result.parts_info.acceptance and result.parts_info.acceptance.level ==
+          'reference' %}{{ tx('Mức tham khảo', 'Reference confidence') }}{% elif
+          result.parts_info.acceptance and not
+          result.parts_info.acceptance.accepted %}{{ tx('Chưa đủ tin cậy',
+          'Insufficient confidence') }}{% else %}{{ tx('Ứng viên thuần chủng',
+          'Purebred candidate') }}{% endif %}
+        </span>
+      </div>
+      <p class="decision-reason mb-0">
+        {{ result.parts_info.decision.reason }}
+      </p>
+      {% if result.parts_info.decision.is_hybrid_candidate %}
+      <p class="decision-reason mb-0 mt-2">
+        {{ tx('Đây là gợi ý ứng viên lai dựa trên tương đồng hình thái, không
+        phải kết luận di truyền.', 'This is a morphology-based hybrid candidate
+        suggestion, not a genetic conclusion.') }}
+      </p>
+      {% endif %}
+    </div>
+    {% endif %} {% if result.parts_info and result.parts_info.gradcam_dynamic
+    and result.parts_info.gradcam_dynamic['items'] %}
+    <div class="gradcam-block">
+      <h3>
+        <i class="bi bi-lightning-charge-fill me-2"></i>{{ tx('Grad-CAM động
+        (ảnh hiện tại)', 'Dynamic Grad-CAM (current image)') }}
+      </h3>
+      <p class="decision-reason mb-2">
+        {% if result.parts_info and result.parts_info.decision and
+        result.parts_info.decision.is_hybrid_candidate %} {{ tx('Nhãn (sim) là
+        theo tương đồng hình thái nên có thể khác Top softmax.', 'Labels with
+        (sim) follow morphology similarity and may differ from softmax Top
+        ranks.') }} {% else %} {{ tx('Grad-CAM đang hiển thị theo Top-1 kết quả
+        chính.', 'Grad-CAM is shown for the primary Top-1 prediction.') }} {%
+        endif %}
+      </p>
+      <div class="gradcam-grid">
+        {% for item in result.parts_info.gradcam_dynamic['items'] %}
+        <figure class="gradcam-item">
+          <img
+            class="gradcam-image"
+            src="{{ item.image_data }}"
+            alt="Dynamic Grad-CAM {{ item.breed }}"
+            loading="lazy"
+          />
+          <figcaption>
+            <span class="gradcam-label">{{ item.label }}</span>
+            <span class="gradcam-breed">{{ item.breed }}</span>
+          </figcaption>
+          <p class="gradcam-note mb-0">
+            {{ tx('Heatmap theo đúng ảnh bạn vừa tải lên.', 'Heatmap for the
+            exact uploaded image.') }}
+          </p>
+        </figure>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %} {% if result.parts_info and result.parts_info.gradcam and
+    result.parts_info.gradcam['items'] and not
+    (result.parts_info.gradcam_dynamic and
+    result.parts_info.gradcam_dynamic['items']) %}
+    <div class="gradcam-block">
+      <h3>
+        <i class="bi bi-activity me-2"></i>{{ tx('Grad-CAM tham khảo theo
+        giống', 'Reference Grad-CAM by breed') }}
+      </h3>
+      <p class="decision-reason mb-2">
+        {% if result.parts_info and result.parts_info.decision and
+        result.parts_info.decision.is_hybrid_candidate %} {{ tx('Nhãn (sim) là
+        theo tương đồng hình thái nên có thể khác Top softmax.', 'Labels with
+        (sim) follow morphology similarity and may differ from softmax Top
+        ranks.') }} {% else %} {{ tx('Grad-CAM đang hiển thị theo Top-1 kết quả
+        chính.', 'Grad-CAM is shown for the primary Top-1 prediction.') }} {%
+        endif %}
+      </p>
+      <div class="gradcam-grid">
+        {% for item in result.parts_info.gradcam['items'] %}
+        <figure class="gradcam-item">
+          <div class="gradcam-overlay-wrap">
+            <img
+              class="gradcam-base"
+              src="/{{ image_path }}"
+              alt="{{ tx('Ảnh gốc để đối chiếu', 'Base image for reference') }}"
+              loading="lazy"
+            />
+            <img
+              class="gradcam-overlay"
+              src="{{ url_for('artifacts_gradcam', filename=item.filename) }}"
+              alt="Grad-CAM {{ item.breed }}"
+              loading="lazy"
+            />
+          </div>
+          <figcaption>
+            <span class="gradcam-label">{{ item.label }}</span>
+            <span class="gradcam-breed">{{ item.breed }}</span>
+          </figcaption>
+          <p class="gradcam-note mb-0">
+            {{ tx('Overlay mang tính tham khảo trực quan.', 'Overlay is for
+            visual reference.') }}
+          </p>
+        </figure>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="result-actions">
+      <a href="{{ url_for('predict.upload_page') }}" class="btn btn-retry">
+        <i class="bi bi-arrow-repeat me-1"></i>{{ tx('Phân tích ảnh khác',
+        'Analyze another image') }}
+      </a>
+      <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-dashboard">
+        <i class="bi bi-house-door-fill me-1"></i>{{ tx('Về bảng điều khiển',
+        'Back to dashboard') }}
+      </a>
+    </div>
+  </article>
+</section>
+{% endblock %} {% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    document
+      .querySelectorAll(".confidence-fill[data-width], .top5-fill[data-width]")
+      .forEach(function (el) {
+        var w = Number(el.getAttribute("data-width") || "0");
+        if (!Number.isFinite(w)) w = 0;
+        if (w < 0) w = 0;
+        if (w > 100) w = 100;
+        el.style.width = w + "%";
+      });
+  });
+</script>
+{% endblock %}

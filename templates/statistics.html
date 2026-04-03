@@ -1,0 +1,135 @@
+{% extends 'base.html' %} {% block title %}{{ tx('Thống kê', 'Statistics') }} |
+DogBreed.AI{% endblock %} {% block extra_css %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/pages/statistics.css') }}"
+/>
+{% endblock %} {% block content %}
+<section class="stats-hero">
+  <div>
+    <span class="kicker"
+      ><i class="bi bi-graph-up-arrow me-1"></i> {{ tx('Analytics', 'Analytics')
+      }}</span
+    >
+    <h1>
+      {{ tx('Thống kê nhận diện của bạn', 'Your recognition statistics') }}
+    </h1>
+    <p>
+      {{ tx('Tổng quan số lần dự đoán, độ tin cậy và top giống chó phổ biến.',
+      'Overview of prediction count, confidence, and top popular breeds.') }}
+    </p>
+  </div>
+</section>
+
+<section class="stats-kpis">
+  <article class="kpi-card">
+    <span class="label"
+      >{{ tx('Tổng lượt nhận diện', 'Total predictions') }}</span
+    >
+    <strong class="value">{{ stats.total_predictions }}</strong>
+  </article>
+  <article class="kpi-card">
+    <span class="label"
+      >{{ tx('Độ tin cậy trung bình', 'Average confidence') }}</span
+    >
+    <strong class="value"
+      >{{ '%.1f'|format(stats.avg_confidence * 100) }}%</strong
+    >
+  </article>
+  <article class="kpi-card">
+    <span class="label">{{ tx('Số giống nổi bật', 'Top breed count') }}</span>
+    <strong class="value">{{ stats.top_breeds|length }}</strong>
+  </article>
+  <article class="kpi-card">
+    <span class="label">{{ tx('Hoạt động gần đây', 'Recent activity') }}</span>
+    <strong class="value">{{ recent_predictions|length }}</strong>
+  </article>
+</section>
+
+<section class="stats-grid">
+  <article class="panel-card">
+    <div class="panel-head">
+      <h2>
+        <i class="bi bi-bar-chart-line-fill me-2"></i>{{ tx('Top 5 giống phổ
+        biến', 'Top 5 popular breeds') }}
+      </h2>
+    </div>
+
+    {% if stats.top_breeds %}
+    <div class="breed-bars">
+      {% for breed in stats.top_breeds %}
+      <div class="breed-row">
+        <div class="breed-label">
+          <span>#{{ loop.index }}</span>
+          <strong>{{ breed.breed }}</strong>
+        </div>
+        <div class="bar-track">
+          <div
+            class="bar-fill"
+            data-width="{{ (breed.count / stats.top_breeds[0].count * 100)|int }}"
+          >
+            <span>{{ breed.count }} {{ tx('lần', 'times') }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="panel-empty">
+      <i class="bi bi-clipboard2-data-fill"></i>
+      <p>
+        {{ tx('Chưa có dữ liệu top giống chó.', 'No top-breed data yet.') }}
+      </p>
+    </div>
+    {% endif %}
+  </article>
+
+  <article class="panel-card">
+    <div class="panel-head d-flex justify-content-between align-items-center">
+      <h2 class="mb-0">
+        <i class="bi bi-activity me-2"></i>{{ tx('Hoạt động gần đây', 'Recent
+        activity') }}
+      </h2>
+      <a href="{{ url_for('history.history') }}" class="view-all"
+        >{{ tx('Xem tất cả', 'View all') }}</a
+      >
+    </div>
+
+    {% if recent_predictions %}
+    <div class="recent-list">
+      {% for pred in recent_predictions[:6] %}
+      <div class="recent-row">
+        <img src="/{{ pred.image_path }}" alt="{{ tx('Ảnh', 'Image') }}" />
+        <div class="info">
+          <strong>{{ pred.breed or tx('Chưa xác định', 'Unknown') }}</strong>
+          <small
+            >{{ pred.created_at.strftime('%d/%m/%Y %H:%M') if pred.created_at
+            else '' }}</small
+          >
+        </div>
+        <span class="score">
+          {% if pred.confidence is not none %} {{ '%.0f'|format((pred.confidence
+          or 0) * 100) }}% {% else %} 0% {% endif %}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="panel-empty">
+      <i class="bi bi-hourglass-split"></i>
+      <p>{{ tx('Chưa có hoạt động gần đây.', 'No recent activity yet.') }}</p>
+    </div>
+    {% endif %}
+  </article>
+</section>
+{% endblock %} {% block extra_js %}
+<script>
+  (function () {
+    document.querySelectorAll(".bar-fill[data-width]").forEach((el) => {
+      const raw = Number(el.getAttribute("data-width") || 0);
+      const pct = Math.max(0, Math.min(100, raw));
+      el.style.width = `${pct}%`;
+    });
+  })();
+</script>
+{% endblock %}
